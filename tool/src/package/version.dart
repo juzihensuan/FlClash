@@ -56,7 +56,10 @@ Future<ResolvedVersion> resolveVersion(String root, {String? tag}) async {
     int.parse(seconds) * 1000,
     isUtc: true,
   );
-  final base = pubspecVersionOf(root).split('+').first;
+  final parts = pubspecVersionOf(root).split('+');
+  final base = parts.length == 2 && parts[1].length <= 3
+      ? '${parts[0]}.${parts[1]}'
+      : parts.first;
   return (
     version: nightlyReleaseVersion(base, date, commit),
     commit: commit,

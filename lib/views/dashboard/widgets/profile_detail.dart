@@ -8,8 +8,9 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/nodes/nodes_view.dart';
 import 'package:fl_clash/views/profiles/preview.dart';
-import 'package:fl_clash/views/profiles/profiles.dart';
+import 'package:fl_clash/views/profiles/profiles.dart' show syncProfile;
 import 'package:fl_clash/views/proxies/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
@@ -26,7 +27,7 @@ void showProfileDetailSheet(BuildContext context) {
 void showProfilesSheet(BuildContext context) {
   showNestedSheet<void>(
     context,
-    builder: (_) => const ProfilesView(picker: true),
+    builder: (_) => const NodesView(),
   );
 }
 

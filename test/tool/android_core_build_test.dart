@@ -68,23 +68,24 @@ void main() {
     );
   });
 
-  test('CI runs the unit tests of every Android module that has them', () {
+  test('CI targets only Windows x64 desktop builds', () {
     final workflow =
         loadYaml(File('.github/workflows/build.yaml').readAsStringSync())
             as YamlMap;
-    final gradlew = (workflow['jobs']['android']['steps'] as YamlList)
-        .cast<YamlMap>()
-        .map((step) => step['run'] as String? ?? '')
-        .singleWhere((run) => run.contains('./gradlew'));
-    final modules = [
-      for (final entry in Directory('android/tests').listSync())
-        if (entry is Directory)
-          entry.uri.pathSegments.lastWhere((segment) => segment.isNotEmpty),
-    ];
+    final jobs = workflow['jobs'] as YamlMap;
 
-    expect(modules, contains('core'));
-    for (final module in modules) {
-      expect(gradlew, contains(':$module:testDebugUnitTest'));
-    }
+    expect(jobs.containsKey('android'), isFalse);
+    final desktopRows =
+        ((jobs['desktop']['strategy'] as YamlMap)['matrix']['include']
+                as YamlList)
+            .cast<YamlMap>();
+    expect(desktopRows.map((row) => row['platform']), ['windows']);
+    final releaseRows =
+        ((jobs['build']['strategy'] as YamlMap)['matrix']['include']
+                as YamlList)
+            .cast<YamlMap>();
+    expect(releaseRows.map((row) => (row['platform'], row['arch'])), [
+      ('windows', 'amd64'),
+    ]);
   });
 }

@@ -5045,4 +5045,612 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get wsNodesManual => '自建节点';
+
+  @override
+  String get wsNodesMesh => '组网';
+
+  @override
+  String get wsRules => '规则';
+
+  @override
+  String get wsAppRouting => '应用分流';
+
+  @override
+  String get wsRuleResources => '规则资源';
+
+  @override
+  String get wsAddNode => '手动添加节点';
+
+  @override
+  String get wsAddSubscription => '手动添加订阅';
+
+  @override
+  String get wsLocalImport => '手动导入节点';
+
+  @override
+  String get wsEditNode => '编辑节点';
+
+  @override
+  String get wsEditSubscription => '编辑订阅';
+
+  @override
+  String get wsCloneToManual => '克隆到自建';
+
+  @override
+  String get wsCopyShareLink => '复制分享链接';
+
+  @override
+  String get wsCopiedShareLinks => '已复制分享链接';
+
+  @override
+  String get wsTestLatency => '延迟测试';
+
+  @override
+  String get wsTestAllLatency => '全部测速';
+
+  @override
+  String get wsSortDefault => '默认排序';
+
+  @override
+  String get wsSortLatency => '按延迟排序';
+
+  @override
+  String get wsSortName => '按名称排序';
+
+  @override
+  String get wsViewCard => '卡片视图';
+
+  @override
+  String get wsViewList => '列表视图';
+
+  @override
+  String get wsMultiSelect => '批量选择';
+
+  @override
+  String wsSelectedCount(Object count) {
+    return '已选 $count 项';
+  }
+
+  @override
+  String get wsPendingChanges => '节点配置已修改，尚未应用到内核';
+
+  @override
+  String get wsApplyNow => '立即应用';
+
+  @override
+  String get wsRefreshSubscription => '更新订阅';
+
+  @override
+  String wsSubscriptionQuota(Object used, Object total) {
+    return '已用 $used / 总计 $total';
+  }
+
+  @override
+  String get wsSubscriptionNotModified => '订阅无变化 (304)';
+
+  @override
+  String wsSubscriptionUpdated(Object count) {
+    return '已更新 $count 个节点';
+  }
+
+  @override
+  String get wsAutoUpdate => '自动更新';
+
+  @override
+  String get wsUpdateViaProxy => '通过代理更新';
+
+  @override
+  String get wsCustomUserAgent => '自定义 User-Agent';
+
+  @override
+  String get wsProxyChain => '链式代理（前置节点）';
+
+  @override
+  String get wsNoProxyChain => '不使用前置代理';
+
+  @override
+  String get wsStructuredMode => '表单配置';
+
+  @override
+  String get wsRawConfigMode => '自定义 YAML / JSON';
+
+  @override
+  String get wsPasteWgQuick => '粘贴 wg-quick .conf';
+
+  @override
+  String get wsImportHint =>
+      '粘贴分享链接、Base64、Clash YAML、sing-box / Xray JSON 或 wg-quick .conf';
+
+  @override
+  String get wsPickFile => '选择文件';
+
+  @override
+  String get wsParsePreview => '解析预览';
+
+  @override
+  String wsImportSummary(Object format, Object count) {
+    return '识别为 $format：共 $count 个节点';
+  }
+
+  @override
+  String wsImportConfirm(Object count) {
+    return '确认导入 ($count)';
+  }
+
+  @override
+  String wsImportProvidersHint(Object count) {
+    return '检测到 $count 个代理订阅源，同时导入为订阅';
+  }
+
+  @override
+  String get wsNoNodesYet => '暂无节点';
+
+  @override
+  String get wsNoNodesDesc => '添加自建节点、订阅或从本地导入以开始使用';
+
+  @override
+  String get wsNodeTimeout => '超时';
+
+  @override
+  String get wsMeshTailscaleDesc => '使用 Concord 原生 Tailscale 组网并接入出口节点';
+
+  @override
+  String get wsMeshWarpTitle => 'Cloudflare WARP';
+
+  @override
+  String get wsMeshWarpDesc => '一键注册匿名 WARP / WARP+ WireGuard 隧道';
+
+  @override
+  String get wsWarpRegister => '一键注册 WARP';
+
+  @override
+  String get wsWarpUpgrade => '升级 WARP+';
+
+  @override
+  String get wsWarpLicenseKey => 'WARP+ 许可证密钥';
+
+  @override
+  String get wsWarpReregister => '重新注册';
+
+  @override
+  String get wsWarpDeregister => '注销并删除';
+
+  @override
+  String get wsWarpRegistered => 'WARP 注册成功';
+
+  @override
+  String get wsWarpPlusActive => 'WARP+ 已激活';
+
+  @override
+  String get wsWarpFreeActive => 'WARP 免费版';
+
+  @override
+  String get wsMeshWireGuardTitle => 'WireGuard 组网';
+
+  @override
+  String get wsMeshWireGuardDesc => '添加标准 WireGuard 隧道或直接粘贴 .conf 导入';
+
+  @override
+  String get wsAddWireGuard => '添加 WireGuard';
+
+  @override
+  String get wsUseAsExit => '设为当前出口';
+
+  @override
+  String get wsActiveExit => '当前出口';
+
+  @override
+  String get wsRegionRouting => '地区分流';
+
+  @override
+  String get wsRegionRoutingDesc => '自动匹配本地与海外流量作为默认分流基线';
+
+  @override
+  String get wsRegionCn => '中国大陆 (CN)';
+
+  @override
+  String get wsRegionIr => '伊朗 (IR)';
+
+  @override
+  String get wsRegionRu => '俄罗斯 (RU)';
+
+  @override
+  String get wsReverseMode => '反向模式（回国）';
+
+  @override
+  String get wsReverseModeDesc => '本地流量走代理，海外流量直连';
+
+  @override
+  String get wsBypassLan => '绕过局域网与私有地址';
+
+  @override
+  String get wsAddRule => '添加规则';
+
+  @override
+  String get wsEditRule => '编辑规则';
+
+  @override
+  String get wsEditOrder => '调整顺序';
+
+  @override
+  String get wsSaveOrder => '保存顺序';
+
+  @override
+  String get wsActionProxy => '代理';
+
+  @override
+  String get wsActionDirect => '直连';
+
+  @override
+  String get wsActionBlock => '阻止';
+
+  @override
+  String get wsFollowGlobal => '跟随全局节点';
+
+  @override
+  String get wsTargetNode => '目标节点';
+
+  @override
+  String get wsCombineOr => '满足任一条件 (OR)';
+
+  @override
+  String get wsCombineAnd => '满足全部条件 (AND)';
+
+  @override
+  String get wsAddCondition => '添加条件';
+
+  @override
+  String get wsConditionValuesHint => '每行或逗号分隔多个值';
+
+  @override
+  String get wsBypassFakeIp => '绕过 FakeIP';
+
+  @override
+  String get wsRemarks => '备注';
+
+  @override
+  String get wsPickProcess => '选择运行进程';
+
+  @override
+  String get wsPickResource => '选择规则资源';
+
+  @override
+  String get wsHideSystemProcesses => '隐藏系统进程';
+
+  @override
+  String get wsMissingResourceWarn => '引用了缺失的规则资源';
+
+  @override
+  String get wsInvalidTargetWarn => '目标节点不存在，将回退至全局代理';
+
+  @override
+  String get wsPriorityChain => '匹配优先级：局域网直连 → 自定义规则 → 应用分流 → 地区分流 → 兜底策略';
+
+  @override
+  String get wsCondDomain => '精确域名';
+
+  @override
+  String get wsCondDomainSuffix => '域名后缀';
+
+  @override
+  String get wsCondDomainKeyword => '域名关键字';
+
+  @override
+  String get wsCondDomainRegex => '域名正则';
+
+  @override
+  String get wsCondIpCidr => '目标 IP CIDR';
+
+  @override
+  String get wsCondSourceIpCidr => '源 IP CIDR';
+
+  @override
+  String get wsCondPort => '目标端口';
+
+  @override
+  String get wsCondSourcePort => '源端口';
+
+  @override
+  String get wsCondProcessName => '进程名称';
+
+  @override
+  String get wsCondProcessPath => '进程路径';
+
+  @override
+  String get wsCondGeosite => 'GeoSite 标签';
+
+  @override
+  String get wsCondGeoip => 'GeoIP 标签';
+
+  @override
+  String get wsCondRuleSet => '规则资源集';
+
+  @override
+  String get wsAppRoutingMaster => '启用应用分流';
+
+  @override
+  String get wsAddCustomApp => '添加自定义应用';
+
+  @override
+  String get wsEditCustomApp => '编辑自定义应用';
+
+  @override
+  String get wsCategoryAll => '全部';
+
+  @override
+  String get wsCategoryVideo => '视频';
+
+  @override
+  String get wsCategorySocial => '社交';
+
+  @override
+  String get wsCategoryAi => 'AI';
+
+  @override
+  String get wsCategoryTools => '工具';
+
+  @override
+  String get wsCategoryGame => '游戏';
+
+  @override
+  String get wsCategoryCustom => '自定义';
+
+  @override
+  String get wsDensityCompact => '紧凑';
+
+  @override
+  String get wsDensityComfortable => '舒适';
+
+  @override
+  String get wsAppProcesses => '进程名';
+
+  @override
+  String get wsAppGeosite => 'GeoSite 标签';
+
+  @override
+  String get wsAppGeoip => 'GeoIP 标签';
+
+  @override
+  String get wsAppEmoji => '图标 Emoji';
+
+  @override
+  String wsPolicySummary(Object proxy, Object direct, Object block) {
+    return '代理 $proxy · 直连 $direct · 阻止 $block';
+  }
+
+  @override
+  String get wsGithubMirror => 'GitHub 加速镜像';
+
+  @override
+  String get wsGithubMirrorDirect => '直连（不使用镜像）';
+
+  @override
+  String get wsAutoUpdateSchedule => '自动更新周期';
+
+  @override
+  String get wsAutoUpdateOff => '关闭';
+
+  @override
+  String wsEveryHours(Object hours) {
+    return '每 $hours 小时';
+  }
+
+  @override
+  String get wsTabAll => '全部';
+
+  @override
+  String get wsTabBuiltin => '内置';
+
+  @override
+  String get wsTabExternal => '外部';
+
+  @override
+  String get wsUpdateAll => '全部更新';
+
+  @override
+  String get wsAddFromCatalog => '从资源库添加';
+
+  @override
+  String get wsAddCustomUrl => '自定义 URL';
+
+  @override
+  String get wsResetToBuiltin => '重置为内置';
+
+  @override
+  String wsReferencedByCount(Object count) {
+    return '被 $count 条规则引用';
+  }
+
+  @override
+  String get wsBuiltinOfflineReady => '内置离线可用';
+
+  @override
+  String get wsDownloadedStatus => '已下载';
+
+  @override
+  String get wsNotDownloadedStatus => '未下载';
+
+  @override
+  String get wsDeleteResourceInUse => '以下启用规则正在引用该资源，删除后规则可能受影响：';
+
+  @override
+  String get wsDownloadNow => '下载';
+
+  @override
+  String get wsCustomUrlHint => '支持 .mrs / .yaml / .txt 规则集 HTTPS 链接';
+
+  @override
+  String get wsRuleBehavior => '规则行为';
+
+  @override
+  String get wsBatchDelete => '批量删除';
+
+  @override
+  String get wsBatchCopyLinks => '批量复制链接';
+
+  @override
+  String get wsMoveTop => '置顶';
+
+  @override
+  String get wsMoveUp => '上移';
+
+  @override
+  String get wsMoveDown => '下移';
+
+  @override
+  String get wsMoveBottom => '置底';
+
+  @override
+  String get wsRoutingSummary => '节点与分流';
+
+  @override
+  String wsRoutingActiveStats(Object nodes, Object rules, Object apps) {
+    return '$nodes 个节点 · $rules 条规则 · $apps 个应用';
+  }
+
+  @override
+  String get wsRestoreFromFlowZ => '从 FlowZ 备份恢复';
+
+  @override
+  String get wsRestoreFromFlowZDesc =>
+      '兼容 .flowz-backup / .json 备份文件，导入节点、订阅、规则、应用分流与设置';
+
+  @override
+  String get wsFlowZBackupInfo => '备份信息';
+
+  @override
+  String get wsFlowZBackupCategories => '选择恢复内容';
+
+  @override
+  String get wsFlowZRestoreMode => '恢复方式';
+
+  @override
+  String get wsFlowZModeReplace => '覆盖所选分类';
+
+  @override
+  String get wsFlowZModeMerge => '合并到现有数据';
+
+  @override
+  String wsFlowZCatManualNodes(Object count) {
+    return '手动节点 ($count)';
+  }
+
+  @override
+  String wsFlowZCatMeshNodes(Object count) {
+    return '组网节点 ($count)';
+  }
+
+  @override
+  String wsFlowZCatSubscriptions(Object subs, Object nodes) {
+    return '订阅与节点 ($subs 个订阅 · $nodes 个节点)';
+  }
+
+  @override
+  String wsFlowZCatRules(Object rules, Object resources) {
+    return '分流规则与资源 ($rules 条规则 · $resources 个资源)';
+  }
+
+  @override
+  String wsFlowZCatAppRules(Object count) {
+    return '应用分流 ($count)';
+  }
+
+  @override
+  String get wsFlowZCatSettings => '通用设置';
+
+  @override
+  String get wsFlowZRestoreNow => '立即恢复';
+
+  @override
+  String get wsFlowZInvalidBackup => '不是有效的 FlowZ 备份文件';
+
+  @override
+  String wsFlowZRestoreSuccess(Object nodes, Object rules) {
+    return '已从 FlowZ 备份恢复（$nodes 个节点，$rules 条规则）';
+  }
+
+  @override
+  String wsFlowZCrossPlatformDisabled(Object count) {
+    return '已自动停用 $count 条来自其他平台的进程规则';
+  }
+
+  @override
+  String get wsFlowZBackupPlatform => '来源平台';
+
+  @override
+  String get wsFlowZBackupVersion => 'FlowZ 版本';
+
+  @override
+  String get wsFlowZBackupExportedAt => '导出时间';
+
+  @override
+  String get wsLatencyTestUrl => '延迟测速端点';
+
+  @override
+  String get wsLatencyTestUrlPresets => '内置测速端点';
+
+  @override
+  String get wsLatencyTestUrlCustom => '自定义测速端点';
+
+  @override
+  String get wsLatencyTestUrlInvalid => '请输入有效的 http:// 或 https:// 地址';
+
+  @override
+  String get wsLatencyTestUrlDesc => '用于节点延迟测速与连通性检测';
+
+  @override
+  String get wsBasicInfo => '基本信息';
+
+  @override
+  String get wsSecurityTransport => '安全与传输';
+
+  @override
+  String get wsAdvancedOptions => '高级选项';
+
+  @override
+  String wsConditionGroup(Object index) {
+    return '匹配条件 $index';
+  }
+
+  @override
+  String get wsRuleAction => '动作与目标';
+
+  @override
+  String get wsGithubMirrorCustom => '自定义镜像';
+
+  @override
+  String get wsAppDetails => '匹配详情';
+
+  @override
+  String get wsAppPolicy => '策略';
+
+  @override
+  String get wsResourceSettings => '下载与自动更新';
+
+  @override
+  String get wsSelectCategoriesRequired => '请至少选择一个需要恢复的分类';
+
+  @override
+  String get wsColCategory => '分类';
+
+  @override
+  String get wsColSize => '大小';
+
+  @override
+  String get wsColUpdatedAt => '更新于';
+
+  @override
+  String get wsColReferences => '引用';
+
+  @override
+  String get wsColActions => '操作';
+
+  @override
+  String get wsRefNone => '未引用';
+
+  @override
+  String get wsRefBuiltin => '智能分流';
 }

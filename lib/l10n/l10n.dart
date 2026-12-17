@@ -9356,6 +9356,1146 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}'**
   String ignoredInbounds(num count);
+
+  /// No description provided for @wsNodesManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Nodes'**
+  String get wsNodesManual;
+
+  /// No description provided for @wsNodesMesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesh'**
+  String get wsNodesMesh;
+
+  /// No description provided for @wsRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get wsRules;
+
+  /// No description provided for @wsAppRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'App Routing'**
+  String get wsAppRouting;
+
+  /// No description provided for @wsRuleResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule Resources'**
+  String get wsRuleResources;
+
+  /// No description provided for @wsAddNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Node'**
+  String get wsAddNode;
+
+  /// No description provided for @wsAddSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Subscription'**
+  String get wsAddSubscription;
+
+  /// No description provided for @wsLocalImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Import'**
+  String get wsLocalImport;
+
+  /// No description provided for @wsEditNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Node'**
+  String get wsEditNode;
+
+  /// No description provided for @wsEditSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Subscription'**
+  String get wsEditSubscription;
+
+  /// No description provided for @wsCloneToManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone to Manual'**
+  String get wsCloneToManual;
+
+  /// No description provided for @wsCopyShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Share Link'**
+  String get wsCopyShareLink;
+
+  /// No description provided for @wsCopiedShareLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link copied'**
+  String get wsCopiedShareLinks;
+
+  /// No description provided for @wsTestLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Latency'**
+  String get wsTestLatency;
+
+  /// No description provided for @wsTestAllLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Test All'**
+  String get wsTestAllLatency;
+
+  /// No description provided for @wsSortDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Order'**
+  String get wsSortDefault;
+
+  /// No description provided for @wsSortLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by Latency'**
+  String get wsSortLatency;
+
+  /// No description provided for @wsSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by Name'**
+  String get wsSortName;
+
+  /// No description provided for @wsViewCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card View'**
+  String get wsViewCard;
+
+  /// No description provided for @wsViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List View'**
+  String get wsViewList;
+
+  /// No description provided for @wsMultiSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-select'**
+  String get wsMultiSelect;
+
+  /// No description provided for @wsSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String wsSelectedCount(Object count);
+
+  /// No description provided for @wsPendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Node changes are pending and not yet applied'**
+  String get wsPendingChanges;
+
+  /// No description provided for @wsApplyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Now'**
+  String get wsApplyNow;
+
+  /// No description provided for @wsRefreshSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Subscription'**
+  String get wsRefreshSubscription;
+
+  /// No description provided for @wsSubscriptionQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {used} / {total}'**
+  String wsSubscriptionQuota(Object used, Object total);
+
+  /// No description provided for @wsSubscriptionNotModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription unchanged (304)'**
+  String get wsSubscriptionNotModified;
+
+  /// No description provided for @wsSubscriptionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {count} nodes'**
+  String wsSubscriptionUpdated(Object count);
+
+  /// No description provided for @wsAutoUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-update'**
+  String get wsAutoUpdate;
+
+  /// No description provided for @wsUpdateViaProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Update via proxy'**
+  String get wsUpdateViaProxy;
+
+  /// No description provided for @wsCustomUserAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom User-Agent'**
+  String get wsCustomUserAgent;
+
+  /// No description provided for @wsProxyChain.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy Chain (Detour)'**
+  String get wsProxyChain;
+
+  /// No description provided for @wsNoProxyChain.
+  ///
+  /// In en, this message translates to:
+  /// **'None (Direct)'**
+  String get wsNoProxyChain;
+
+  /// No description provided for @wsStructuredMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured Form'**
+  String get wsStructuredMode;
+
+  /// No description provided for @wsRawConfigMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom YAML / JSON'**
+  String get wsRawConfigMode;
+
+  /// No description provided for @wsPasteWgQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste wg-quick .conf'**
+  String get wsPasteWgQuick;
+
+  /// No description provided for @wsImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste share links, Base64, Clash YAML, sing-box / Xray JSON, or wg-quick .conf'**
+  String get wsImportHint;
+
+  /// No description provided for @wsPickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick File'**
+  String get wsPickFile;
+
+  /// No description provided for @wsParsePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Parse Preview'**
+  String get wsParsePreview;
+
+  /// No description provided for @wsImportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {format}: {count} nodes'**
+  String wsImportSummary(Object format, Object count);
+
+  /// No description provided for @wsImportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import ({count})'**
+  String wsImportConfirm(Object count);
+
+  /// No description provided for @wsImportProvidersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Found {count} proxy providers; also import as subscriptions'**
+  String wsImportProvidersHint(Object count);
+
+  /// No description provided for @wsNoNodesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No nodes yet'**
+  String get wsNoNodesYet;
+
+  /// No description provided for @wsNoNodesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a manual node, subscription, or import locally to get started'**
+  String get wsNoNodesDesc;
+
+  /// No description provided for @wsNodeTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout'**
+  String get wsNodeTimeout;
+
+  /// No description provided for @wsMeshTailscaleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Native Concord Tailscale mesh and exit nodes'**
+  String get wsMeshTailscaleDesc;
+
+  /// No description provided for @wsMeshWarpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudflare WARP'**
+  String get wsMeshWarpTitle;
+
+  /// No description provided for @wsMeshWarpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One-click anonymous WARP / WARP+ WireGuard tunnel'**
+  String get wsMeshWarpDesc;
+
+  /// No description provided for @wsWarpRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register WARP'**
+  String get wsWarpRegister;
+
+  /// No description provided for @wsWarpUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade WARP+'**
+  String get wsWarpUpgrade;
+
+  /// No description provided for @wsWarpLicenseKey.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP+ License Key'**
+  String get wsWarpLicenseKey;
+
+  /// No description provided for @wsWarpReregister.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-register'**
+  String get wsWarpReregister;
+
+  /// No description provided for @wsWarpDeregister.
+  ///
+  /// In en, this message translates to:
+  /// **'Deregister & Delete'**
+  String get wsWarpDeregister;
+
+  /// No description provided for @wsWarpRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP registered'**
+  String get wsWarpRegistered;
+
+  /// No description provided for @wsWarpPlusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP+ Active'**
+  String get wsWarpPlusActive;
+
+  /// No description provided for @wsWarpFreeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'WARP Free'**
+  String get wsWarpFreeActive;
+
+  /// No description provided for @wsMeshWireGuardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WireGuard Mesh'**
+  String get wsMeshWireGuardTitle;
+
+  /// No description provided for @wsMeshWireGuardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add WireGuard tunnels or paste wg-quick .conf'**
+  String get wsMeshWireGuardDesc;
+
+  /// No description provided for @wsAddWireGuard.
+  ///
+  /// In en, this message translates to:
+  /// **'Add WireGuard'**
+  String get wsAddWireGuard;
+
+  /// No description provided for @wsUseAsExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as Active Exit'**
+  String get wsUseAsExit;
+
+  /// No description provided for @wsActiveExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Exit'**
+  String get wsActiveExit;
+
+  /// No description provided for @wsRegionRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Region Routing'**
+  String get wsRegionRouting;
+
+  /// No description provided for @wsRegionRoutingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically route local and overseas traffic as baseline'**
+  String get wsRegionRoutingDesc;
+
+  /// No description provided for @wsRegionCn.
+  ///
+  /// In en, this message translates to:
+  /// **'China Mainland (CN)'**
+  String get wsRegionCn;
+
+  /// No description provided for @wsRegionIr.
+  ///
+  /// In en, this message translates to:
+  /// **'Iran (IR)'**
+  String get wsRegionIr;
+
+  /// No description provided for @wsRegionRu.
+  ///
+  /// In en, this message translates to:
+  /// **'Russia (RU)'**
+  String get wsRegionRu;
+
+  /// No description provided for @wsReverseMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse Mode (Return Home)'**
+  String get wsReverseMode;
+
+  /// No description provided for @wsReverseModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Route local traffic via proxy and overseas direct'**
+  String get wsReverseModeDesc;
+
+  /// No description provided for @wsBypassLan.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass LAN & Private Addresses'**
+  String get wsBypassLan;
+
+  /// No description provided for @wsAddRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Rule'**
+  String get wsAddRule;
+
+  /// No description provided for @wsEditRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Rule'**
+  String get wsEditRule;
+
+  /// No description provided for @wsEditOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Order'**
+  String get wsEditOrder;
+
+  /// No description provided for @wsSaveOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Order'**
+  String get wsSaveOrder;
+
+  /// No description provided for @wsActionProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get wsActionProxy;
+
+  /// No description provided for @wsActionDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get wsActionDirect;
+
+  /// No description provided for @wsActionBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get wsActionBlock;
+
+  /// No description provided for @wsFollowGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow Global Node'**
+  String get wsFollowGlobal;
+
+  /// No description provided for @wsTargetNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Node'**
+  String get wsTargetNode;
+
+  /// No description provided for @wsCombineOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Match Any (OR)'**
+  String get wsCombineOr;
+
+  /// No description provided for @wsCombineAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Match All (AND)'**
+  String get wsCombineAnd;
+
+  /// No description provided for @wsAddCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Condition'**
+  String get wsAddCondition;
+
+  /// No description provided for @wsConditionValuesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One value per line or comma-separated'**
+  String get wsConditionValuesHint;
+
+  /// No description provided for @wsBypassFakeIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass FakeIP'**
+  String get wsBypassFakeIp;
+
+  /// No description provided for @wsRemarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks'**
+  String get wsRemarks;
+
+  /// No description provided for @wsPickProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Process'**
+  String get wsPickProcess;
+
+  /// No description provided for @wsPickResource.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Resource'**
+  String get wsPickResource;
+
+  /// No description provided for @wsHideSystemProcesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide system processes'**
+  String get wsHideSystemProcesses;
+
+  /// No description provided for @wsMissingResourceWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing rule resource'**
+  String get wsMissingResourceWarn;
+
+  /// No description provided for @wsInvalidTargetWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Target node missing; falls back to global'**
+  String get wsInvalidTargetWarn;
+
+  /// No description provided for @wsPriorityChain.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority: LAN Direct → Custom Rules → App Routing → Region Routing → Fallback'**
+  String get wsPriorityChain;
+
+  /// No description provided for @wsCondDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain'**
+  String get wsCondDomain;
+
+  /// No description provided for @wsCondDomainSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain Suffix'**
+  String get wsCondDomainSuffix;
+
+  /// No description provided for @wsCondDomainKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain Keyword'**
+  String get wsCondDomainKeyword;
+
+  /// No description provided for @wsCondDomainRegex.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain Regex'**
+  String get wsCondDomainRegex;
+
+  /// No description provided for @wsCondIpCidr.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination IP CIDR'**
+  String get wsCondIpCidr;
+
+  /// No description provided for @wsCondSourceIpCidr.
+  ///
+  /// In en, this message translates to:
+  /// **'Source IP CIDR'**
+  String get wsCondSourceIpCidr;
+
+  /// No description provided for @wsCondPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination Port'**
+  String get wsCondPort;
+
+  /// No description provided for @wsCondSourcePort.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Port'**
+  String get wsCondSourcePort;
+
+  /// No description provided for @wsCondProcessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Process Name'**
+  String get wsCondProcessName;
+
+  /// No description provided for @wsCondProcessPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Process Path'**
+  String get wsCondProcessPath;
+
+  /// No description provided for @wsCondGeosite.
+  ///
+  /// In en, this message translates to:
+  /// **'GeoSite Tag'**
+  String get wsCondGeosite;
+
+  /// No description provided for @wsCondGeoip.
+  ///
+  /// In en, this message translates to:
+  /// **'GeoIP Tag'**
+  String get wsCondGeoip;
+
+  /// No description provided for @wsCondRuleSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule Resource'**
+  String get wsCondRuleSet;
+
+  /// No description provided for @wsAppRoutingMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable App Routing'**
+  String get wsAppRoutingMaster;
+
+  /// No description provided for @wsAddCustomApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Custom App'**
+  String get wsAddCustomApp;
+
+  /// No description provided for @wsEditCustomApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Custom App'**
+  String get wsEditCustomApp;
+
+  /// No description provided for @wsCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get wsCategoryAll;
+
+  /// No description provided for @wsCategoryVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get wsCategoryVideo;
+
+  /// No description provided for @wsCategorySocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get wsCategorySocial;
+
+  /// No description provided for @wsCategoryAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get wsCategoryAi;
+
+  /// No description provided for @wsCategoryTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get wsCategoryTools;
+
+  /// No description provided for @wsCategoryGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get wsCategoryGame;
+
+  /// No description provided for @wsCategoryCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get wsCategoryCustom;
+
+  /// No description provided for @wsDensityCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get wsDensityCompact;
+
+  /// No description provided for @wsDensityComfortable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get wsDensityComfortable;
+
+  /// No description provided for @wsAppProcesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Process Names'**
+  String get wsAppProcesses;
+
+  /// No description provided for @wsAppGeosite.
+  ///
+  /// In en, this message translates to:
+  /// **'GeoSite Tags'**
+  String get wsAppGeosite;
+
+  /// No description provided for @wsAppGeoip.
+  ///
+  /// In en, this message translates to:
+  /// **'GeoIP Tags'**
+  String get wsAppGeoip;
+
+  /// No description provided for @wsAppEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon Emoji'**
+  String get wsAppEmoji;
+
+  /// No description provided for @wsPolicySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy {proxy} · Direct {direct} · Block {block}'**
+  String wsPolicySummary(Object proxy, Object direct, Object block);
+
+  /// No description provided for @wsGithubMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Mirror'**
+  String get wsGithubMirror;
+
+  /// No description provided for @wsGithubMirrorDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct (No Mirror)'**
+  String get wsGithubMirrorDirect;
+
+  /// No description provided for @wsAutoUpdateSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-update Schedule'**
+  String get wsAutoUpdateSchedule;
+
+  /// No description provided for @wsAutoUpdateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get wsAutoUpdateOff;
+
+  /// No description provided for @wsEveryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {hours}h'**
+  String wsEveryHours(Object hours);
+
+  /// No description provided for @wsTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get wsTabAll;
+
+  /// No description provided for @wsTabBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get wsTabBuiltin;
+
+  /// No description provided for @wsTabExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'External'**
+  String get wsTabExternal;
+
+  /// No description provided for @wsUpdateAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Update All'**
+  String get wsUpdateAll;
+
+  /// No description provided for @wsAddFromCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from Catalog'**
+  String get wsAddFromCatalog;
+
+  /// No description provided for @wsAddCustomUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom URL'**
+  String get wsAddCustomUrl;
+
+  /// No description provided for @wsResetToBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to Built-in'**
+  String get wsResetToBuiltin;
+
+  /// No description provided for @wsReferencedByCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by {count} rules'**
+  String wsReferencedByCount(Object count);
+
+  /// No description provided for @wsBuiltinOfflineReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in (Offline Ready)'**
+  String get wsBuiltinOfflineReady;
+
+  /// No description provided for @wsDownloadedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get wsDownloadedStatus;
+
+  /// No description provided for @wsNotDownloadedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Downloaded'**
+  String get wsNotDownloadedStatus;
+
+  /// No description provided for @wsDeleteResourceInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Active rules reference this resource. Deleting it may affect:'**
+  String get wsDeleteResourceInUse;
+
+  /// No description provided for @wsDownloadNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get wsDownloadNow;
+
+  /// No description provided for @wsCustomUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports .mrs / .yaml / .txt HTTPS rule-set URLs'**
+  String get wsCustomUrlHint;
+
+  /// No description provided for @wsRuleBehavior.
+  ///
+  /// In en, this message translates to:
+  /// **'Behavior'**
+  String get wsRuleBehavior;
+
+  /// No description provided for @wsBatchDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Selected'**
+  String get wsBatchDelete;
+
+  /// No description provided for @wsBatchCopyLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Links'**
+  String get wsBatchCopyLinks;
+
+  /// No description provided for @wsMoveTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Top'**
+  String get wsMoveTop;
+
+  /// No description provided for @wsMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Up'**
+  String get wsMoveUp;
+
+  /// No description provided for @wsMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Down'**
+  String get wsMoveDown;
+
+  /// No description provided for @wsMoveBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Bottom'**
+  String get wsMoveBottom;
+
+  /// No description provided for @wsRoutingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes & Routing'**
+  String get wsRoutingSummary;
+
+  /// No description provided for @wsRoutingActiveStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{nodes} nodes · {rules} rules · {apps} apps'**
+  String wsRoutingActiveStats(Object nodes, Object rules, Object apps);
+
+  /// No description provided for @wsRestoreFromFlowZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from FlowZ Backup'**
+  String get wsRestoreFromFlowZ;
+
+  /// No description provided for @wsRestoreFromFlowZDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Import nodes, subscriptions, rules, app routing and settings (.flowz-backup / .json)'**
+  String get wsRestoreFromFlowZDesc;
+
+  /// No description provided for @wsFlowZBackupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Info'**
+  String get wsFlowZBackupInfo;
+
+  /// No description provided for @wsFlowZBackupCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories to Restore'**
+  String get wsFlowZBackupCategories;
+
+  /// No description provided for @wsFlowZRestoreMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Mode'**
+  String get wsFlowZRestoreMode;
+
+  /// No description provided for @wsFlowZModeReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace selected categories'**
+  String get wsFlowZModeReplace;
+
+  /// No description provided for @wsFlowZModeMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge with existing data'**
+  String get wsFlowZModeMerge;
+
+  /// No description provided for @wsFlowZCatManualNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Nodes ({count})'**
+  String wsFlowZCatManualNodes(Object count);
+
+  /// No description provided for @wsFlowZCatMeshNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesh Nodes ({count})'**
+  String wsFlowZCatMeshNodes(Object count);
+
+  /// No description provided for @wsFlowZCatSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions ({subs} · {nodes} nodes)'**
+  String wsFlowZCatSubscriptions(Object subs, Object nodes);
+
+  /// No description provided for @wsFlowZCatRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules & Resources ({rules} rules · {resources} resources)'**
+  String wsFlowZCatRules(Object rules, Object resources);
+
+  /// No description provided for @wsFlowZCatAppRules.
+  ///
+  /// In en, this message translates to:
+  /// **'App Routing ({count})'**
+  String wsFlowZCatAppRules(Object count);
+
+  /// No description provided for @wsFlowZCatSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'General Settings'**
+  String get wsFlowZCatSettings;
+
+  /// No description provided for @wsFlowZRestoreNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get wsFlowZRestoreNow;
+
+  /// No description provided for @wsFlowZInvalidBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid FlowZ backup file'**
+  String get wsFlowZInvalidBackup;
+
+  /// No description provided for @wsFlowZRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored from FlowZ backup ({nodes} nodes, {rules} rules)'**
+  String wsFlowZRestoreSuccess(Object nodes, Object rules);
+
+  /// No description provided for @wsFlowZCrossPlatformDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} process rules from another platform were disabled for safety'**
+  String wsFlowZCrossPlatformDisabled(Object count);
+
+  /// No description provided for @wsFlowZBackupPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Platform'**
+  String get wsFlowZBackupPlatform;
+
+  /// No description provided for @wsFlowZBackupVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'FlowZ Version'**
+  String get wsFlowZBackupVersion;
+
+  /// No description provided for @wsFlowZBackupExportedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported At'**
+  String get wsFlowZBackupExportedAt;
+
+  /// No description provided for @wsLatencyTestUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency Test URL'**
+  String get wsLatencyTestUrl;
+
+  /// No description provided for @wsLatencyTestUrlPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in Endpoints'**
+  String get wsLatencyTestUrlPresets;
+
+  /// No description provided for @wsLatencyTestUrlCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Endpoints'**
+  String get wsLatencyTestUrlCustom;
+
+  /// No description provided for @wsLatencyTestUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid http:// or https:// URL'**
+  String get wsLatencyTestUrlInvalid;
+
+  /// No description provided for @wsLatencyTestUrlDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for node delay tests and connectivity checks'**
+  String get wsLatencyTestUrlDesc;
+
+  /// No description provided for @wsBasicInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Info'**
+  String get wsBasicInfo;
+
+  /// No description provided for @wsSecurityTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Security & Transport'**
+  String get wsSecurityTransport;
+
+  /// No description provided for @wsAdvancedOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Options'**
+  String get wsAdvancedOptions;
+
+  /// No description provided for @wsConditionGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition {index}'**
+  String wsConditionGroup(Object index);
+
+  /// No description provided for @wsRuleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action & Target'**
+  String get wsRuleAction;
+
+  /// No description provided for @wsGithubMirrorCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Mirror'**
+  String get wsGithubMirrorCustom;
+
+  /// No description provided for @wsAppDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching Details'**
+  String get wsAppDetails;
+
+  /// No description provided for @wsAppPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy'**
+  String get wsAppPolicy;
+
+  /// No description provided for @wsResourceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Download & Auto-Update'**
+  String get wsResourceSettings;
+
+  /// No description provided for @wsSelectCategoriesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one category to restore'**
+  String get wsSelectCategoriesRequired;
+
+  /// No description provided for @wsColCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get wsColCategory;
+
+  /// No description provided for @wsColSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get wsColSize;
+
+  /// No description provided for @wsColUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get wsColUpdatedAt;
+
+  /// No description provided for @wsColReferences.
+  ///
+  /// In en, this message translates to:
+  /// **'References'**
+  String get wsColReferences;
+
+  /// No description provided for @wsColActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get wsColActions;
+
+  /// No description provided for @wsRefNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused'**
+  String get wsRefNone;
+
+  /// No description provided for @wsRefBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart routing'**
+  String get wsRefBuiltin;
 }
 
 class _AppLocalizationsDelegate

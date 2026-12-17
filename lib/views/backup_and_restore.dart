@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/dav_client.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
+import 'package:fl_clash/features/workspace/services/flowz_backup_service.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
@@ -12,7 +14,9 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/flowz_restore_sheet.dart';
 import 'package:fl_clash/widgets/config_item.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,12 +113,32 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
   Future<void> _restoreOnWebDAV() async {
     final client = _davConnection.client;
     if (client == null) return;
-    final option = await _pickRestoreOption();
-    if (option == null || !mounted) return;
-    await _restore(option, (downloadPath) async {
-      await client.download(downloadPath);
-      return downloadPath;
-    });
+    final restoreTitle = context.appLocalizations.restore;
+    final tempDir = await appPath.tempPath;
+    final downloadPath = p.join(tempDir, 'dav_restore_$uniqueId');
+    final downloaded = await globalState.loadingRun<bool>(
+      () async {
+        await client.download(downloadPath);
+        return true;
+      },
+      tag: LoadingTag.backup_restore,
+      title: restoreTitle,
+    );
+    if (downloaded != true || !mounted) {
+      await File(downloadPath).safeDelete();
+      return;
+    }
+    try {
+      if (await _isFlowZBackupFile(downloadPath)) {
+        await _openFlowZRestoreFromPath(downloadPath);
+        return;
+      }
+      final option = await _pickRestoreOption();
+      if (option == null || !mounted) return;
+      await _restore(option, (_) async => downloadPath);
+    } finally {
+      await File(downloadPath).safeDelete();
+    }
   }
 
   Future<void> _backupOnLocal() {
@@ -128,12 +152,102 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
   }
 
   Future<void> _restoreOnLocal() async {
-    final option = await _pickRestoreOption();
-    if (option == null || !mounted) return;
     final file = await picker.pickerFile();
     final path = file?.path;
     if (path == null || !mounted) return;
+    if (await _isFlowZBackupFile(path)) {
+      await _openFlowZRestoreFromPath(path);
+      return;
+    }
+    final option = await _pickRestoreOption();
+    if (option == null || !mounted) return;
     await _restore(option, (_) async => path);
+  }
+
+  Future<bool> _isFlowZBackupFile(String path) async {
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.flowz-backup') || lower.endsWith('.json')) {
+      return true;
+    }
+    try {
+      final f = File(path);
+      final bytes = await f.openRead(0, 256).expand((c) => c).toList();
+      if (bytes.length >= 4 &&
+          bytes[0] == 0x50 &&
+          bytes[1] == 0x4B &&
+          bytes[2] == 0x03 &&
+          bytes[3] == 0x04) {
+        return false;
+      }
+      var start = 0;
+      if (bytes.length >= 3 &&
+          bytes[0] == 0xEF &&
+          bytes[1] == 0xBB &&
+          bytes[2] == 0xBF) {
+        start = 3;
+      }
+      final prefix = String.fromCharCodes(bytes.sublist(start)).trimLeft();
+      return prefix.startsWith('{');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _openFlowZRestoreFromPath(String path) async {
+    final l = context.appLocalizations;
+    final ParsedFlowZBackup parsed;
+    try {
+      final raw = await File(path).readAsString();
+      if (!looksLikeFlowZBackup(raw)) {
+        if (!mounted) return;
+        unawaited(
+          dialogs.showAlert(
+            title: l.wsRestoreFromFlowZ,
+            message: TextSpan(text: l.wsFlowZInvalidBackup),
+          ),
+        );
+        return;
+      }
+      final currentPlatform = Platform.isWindows
+          ? 'win32'
+          : Platform.isMacOS
+          ? 'darwin'
+          : Platform.isIOS
+          ? 'ios'
+          : Platform.isAndroid
+          ? 'android'
+          : 'linux';
+      parsed = parseFlowZBackup(raw, currentPlatform: currentPlatform);
+    } catch (_) {
+      if (!mounted) return;
+      unawaited(
+        dialogs.showAlert(
+          title: l.wsRestoreFromFlowZ,
+          message: TextSpan(text: l.wsFlowZInvalidBackup),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    final result = await showFormSheet<FlowZMergeResult>(
+      context: context,
+      builder: (_) => FlowZRestoreSheet(backup: parsed),
+    );
+    if (result == null || !mounted) return;
+    final lines = <String>[
+      l.wsFlowZRestoreSuccess(
+        result.restoredNodesCount,
+        result.restoredRulesCount,
+      ),
+      if (result.disabledCrossPlatformRules > 0)
+        l.wsFlowZCrossPlatformDisabled(result.disabledCrossPlatformRules),
+    ];
+    unawaited(
+      dialogs.showAlert(
+        title: l.wsRestoreFromFlowZ,
+        message: TextSpan(text: lines.join('\n')),
+      ),
+    );
   }
 
   void _handleChange(String? value, WidgetRef ref) {

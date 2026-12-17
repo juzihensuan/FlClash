@@ -34,23 +34,28 @@ class Navigation implements NavigationPort {
       NavigationItem(
         glyph: AppGlyphs.proxies,
         label: PageLabel.proxies,
-        builder: (_) => const ProxiesView(),
-        modes: hasProxies
-            ? [NavigationItemMode.mobile, NavigationItemMode.desktop]
-            : [],
+        builder: (_) => const NodesView(),
+        modes: const [NavigationItemMode.mobile, NavigationItemMode.desktop],
       ),
       NavigationItem(
-        glyph: AppGlyphs.profiles,
-        label: PageLabel.profiles,
-        builder: (_) => const ProfilesView(),
+        glyph: AppGlyphs.rules,
+        label: PageLabel.rules,
+        builder: (_) => const RulesView(),
+        modes: const [NavigationItemMode.mobile, NavigationItemMode.desktop],
       ),
-      if (!capturing) requests,
+      NavigationItem(
+        glyph: AppGlyphs.appsList,
+        label: PageLabel.appRouting,
+        builder: (_) => const AppRoutingView(),
+        modes: const [NavigationItemMode.desktop, NavigationItemMode.more],
+      ),
       NavigationItem(
         glyph: AppGlyphs.resources,
-        label: PageLabel.resources,
-        builder: (_) => const ResourcesView(),
-        modes: [NavigationItemMode.more],
+        label: PageLabel.ruleResources,
+        builder: (_) => const RuleResourcesView(),
+        modes: const [NavigationItemMode.desktop, NavigationItemMode.more],
       ),
+      if (!capturing) requests,
       NavigationItem(
         glyph: AppGlyphs.logs,
         label: PageLabel.logs,

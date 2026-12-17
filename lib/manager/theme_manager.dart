@@ -25,9 +25,10 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
     ?getLocaleForString(locale),
     ...WidgetsBinding.instance.platformDispatcher.locales,
   ];
+  final effectiveFont = fontFamily ?? FontFamily.miSans.value;
   final inputs = (
     platform: defaultTargetPlatform,
-    fontFamily: fontFamily,
+    fontFamily: effectiveFont,
     colorScheme: colorScheme,
     locales: locales.join(','),
   );
@@ -39,11 +40,11 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   }
   final theme = ThemeData(
     colorScheme: colorScheme,
-    fontFamily: fontFamily,
+    fontFamily: effectiveFont,
     fontFamilyFallback: appFontFamilyFallback(
       platform: defaultTargetPlatform,
       locales: locales,
-      fontFamily: fontFamily,
+      fontFamily: effectiveFont,
     ),
   );
   _appThemes[brightness] = (inputs: inputs, theme: theme);
@@ -56,7 +57,7 @@ class ThemeManager extends ConsumerWidget {
   const ThemeManager({super.key, required this.child});
 
   Widget _buildSystemUi(Widget child) {
-    if (!system.isAndroid) {
+    if (!system.isMobile) {
       return child;
     }
     return Consumer(
@@ -68,6 +69,7 @@ class ThemeManager extends ConsumerWidget {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
+            statusBarBrightness: brightness,
             statusBarIconBrightness: iconBrightness,
             systemNavigationBarIconBrightness: iconBrightness,
             systemNavigationBarColor: Colors.transparent,

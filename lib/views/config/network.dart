@@ -500,12 +500,12 @@ class VpnSections extends ConsumerWidget {
         generateSection(items: const [VPNItem()]),
         generateSection(
           title: 'VPN',
-          items: const [
-            VpnSystemProxyItem(),
-            BypassDomainItem(),
-            AllowBypassItem(),
-            Ipv6Item(),
-            DNSHijackingItem(),
+          items: [
+            const VpnSystemProxyItem(),
+            const BypassDomainItem(),
+            if (system.isAndroid) const AllowBypassItem(),
+            const Ipv6Item(),
+            const DNSHijackingItem(),
           ],
           footer: [
             if (authenticationEnable)
@@ -572,7 +572,7 @@ class NetworkListView extends StatelessWidget {
         bottom: 16 + context.bottomInset,
       ),
       children: [
-        if (system.isAndroid) const VpnSections(),
+        if (system.isMobile) const VpnSections(),
         if (system.isDesktop) const SystemProxySection(),
         const NetworkOptionsSection(),
         TunSection(

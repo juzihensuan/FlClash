@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/workspace/workspace_compiler.dart';
+import 'package:fl_clash/features/workspace/workspace_provider.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -56,6 +58,13 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
       });
     });
     _watchEdits();
+    ref.listenManual(workspaceConfigRevisionProvider, (prev, next) {
+      if (prev != null && prev != next) {
+        ref
+            .read(setupActionProvider.notifier)
+            .applyProfileDebounce(silence: true);
+      }
+    });
     ref.listenManual(setupPatchProvider, (prev, next) {
       if (prev != next) {
         ref
@@ -396,6 +405,15 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
     for (final write in writes) {
       switch (write) {
         case SelectionWrite(:final group, :final proxy):
+          if (group == workspaceProxyGroupName) {
+            final compiled = ref.read(workspaceCompiledNamesProvider);
+            for (final entry in compiled.entries) {
+              if (entry.value == proxy) {
+                ref.read(workspaceProvider.notifier).selectNode(entry.key);
+                break;
+              }
+            }
+          }
           final profileId =
               _sync.profileId ?? ref.read(currentProfileIdProvider);
           if (profileId != null) {
@@ -463,7 +481,7 @@ class _CoreContainerState extends ConsumerState<CoreManager> {
         .where((fault) => fault.service == FaultService.tun)
         .firstOrNull;
     if (tunFault == null ||
-        system.isAndroid ||
+        system.isMobile ||
         !ref.read(patchClashConfigProvider).tun.enable) {
       return;
     }

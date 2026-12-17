@@ -7,6 +7,8 @@ import 'package:fl_clash/common/mitm_module_file.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/workspace/workspace_compiler.dart';
+import 'package:fl_clash/features/workspace/workspace_provider.dart';
 import 'package:fl_clash/models/custom_profile_issues.dart';
 import 'package:fl_clash/models/custom_proxy_names.dart';
 import 'package:fl_clash/models/models.dart';

@@ -1,10 +1,11 @@
 import 'dart:io';
 
+import 'package:fl_clash/common/app_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 extension PackageInfoExtension on PackageInfo {
   String get ua => [
-    '$appName/v$version',
+    '$appName/${installedVersionLabel(version)}',
     'clash-verge',
     'Platform/${Platform.operatingSystem}',
   ].join(' ');

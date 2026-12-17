@@ -22,8 +22,21 @@ class Target {
   String toString() => '$os/$architecture';
 }
 
-String rustTargetTriple(CodeConfig code) =>
-    rustTriple(code.targetOS, code.targetArchitecture);
+String rustTargetTriple(CodeConfig code) {
+  if (code.targetOS == OS.iOS) {
+    return rustIosTriple(code.targetArchitecture, code.iOS.targetSdk);
+  }
+  return rustTriple(code.targetOS, code.targetArchitecture);
+}
+
+String rustIosTriple(Architecture architecture, IOSSdk sdk) {
+  return switch ((architecture, sdk)) {
+    (Architecture.arm64, IOSSdk.iPhoneOS) => 'aarch64-apple-ios',
+    (Architecture.arm64, IOSSdk.iPhoneSimulator) => 'aarch64-apple-ios-sim',
+    (Architecture.x64, IOSSdk.iPhoneSimulator) => 'x86_64-apple-ios',
+    _ => throw BuildException('No Rust target for iOS $architecture/$sdk'),
+  };
+}
 
 String rustTriple(OS os, Architecture architecture) {
   final arch = switch (architecture) {
@@ -35,6 +48,7 @@ String rustTriple(OS os, Architecture architecture) {
   return switch (os) {
     OS.android when arch == 'armv7' => 'armv7-linux-androideabi',
     OS.android => '$arch-linux-android',
+    OS.iOS => '$arch-apple-ios',
     OS.macOS => '$arch-apple-darwin',
     OS.linux => '$arch-unknown-linux-gnu',
     OS.windows => '$arch-pc-windows-msvc',

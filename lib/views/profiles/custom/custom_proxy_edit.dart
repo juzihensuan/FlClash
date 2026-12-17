@@ -419,6 +419,7 @@ class _EditCustomProxyViewState extends ConsumerState<EditCustomProxyView> {
       title: context.appLocalizations.proxyType,
       items: customProxyTypes.where(capabilities.supportsProxyType).toList(),
       selectedOf: (state) => state.type,
+      labelBuilder: customProxyTypeLabel,
     );
     if (res == null) {
       return;
@@ -447,13 +448,14 @@ class _EditCustomProxyViewState extends ConsumerState<EditCustomProxyView> {
     required String title,
     required List<String> items,
     required String? Function(CustomProxy state) selectedOf,
+    String Function(String item)? labelBuilder,
   }) {
     return Navigator.of(context).push(
       PagedSheetRoute(
         builder: (context) => SelectionSheet<String>(
           title: title,
           sections: [SelectionSection(items: items)],
-          labelBuilder: (item) => item,
+          labelBuilder: labelBuilder ?? (item) => item,
           selectedOf: (ref) =>
               ref.watch(customProxyProvider.select(selectedOf)),
           onSelected: (item) => Navigator.of(context).pop(item),
@@ -700,7 +702,7 @@ class _EditCustomProxyViewState extends ConsumerState<EditCustomProxyView> {
                     ),
                     ProxyPickerFieldRow(
                       title: appLocalizations.proxyType,
-                      value: proxy.type,
+                      value: customProxyTypeLabel(proxy.type),
                       onPressed: _handleSelectType,
                     ),
                     if (!easyTier) ...[

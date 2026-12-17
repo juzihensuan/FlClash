@@ -428,7 +428,11 @@ class _NodeItem extends ConsumerWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: Text(proxy.type, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
+        customProxyTypeLabel(proxy.type),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

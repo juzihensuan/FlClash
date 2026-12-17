@@ -93,12 +93,15 @@ class BackupAction extends _$BackupAction {
         configMap: configMap,
         databaseSnapshotPath: databaseSnapshotPath,
         homeDirPath: await appPath.homeDirPath,
-        entries: BackupEntries.of(
-          profileIds: profileIds,
-          scriptIds: scriptIds,
-          providers: providers,
-          mitmModules: mitmModules,
-        ),
+        entries: [
+          ...BackupEntries.of(
+            profileIds: profileIds,
+            scriptIds: scriptIds,
+            providers: providers,
+            mitmModules: mitmModules,
+          ),
+          'workspace.json',
+        ],
       ));
     } on BackupException catch (e) {
       throw _backupError(e);
@@ -135,6 +138,9 @@ class BackupAction extends _$BackupAction {
     }
     if (config != null) {
       _restoreSettings(config, configMap?['patchClashConfig']);
+    }
+    if (stagingDirPath != null) {
+      await _restoreStagedWorkspace(stagingDirPath);
     }
     if (data.snapshot == null) return;
     final action = ref.read(mitmModulesActionProvider.notifier);
@@ -224,6 +230,20 @@ class BackupAction extends _$BackupAction {
       rethrow;
     }
     return putBack;
+  }
+
+  Future<void> _restoreStagedWorkspace(String stagingDirPath) async {
+    final staged = File(join(stagingDirPath, 'workspace.json'));
+    if (!await staged.exists()) return;
+    try {
+      final decoded = jsonDecode(await staged.readAsString());
+      if (decoded is! Map) return;
+      final restored = WorkspaceState.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
+      ref.read(workspaceProvider.notifier).replaceState(restored);
+      await ref.read(workspaceProvider.notifier).flush();
+    } catch (_) {}
   }
 
   Future<void> _clearReplacedProviderCaches(

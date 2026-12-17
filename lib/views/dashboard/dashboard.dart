@@ -247,7 +247,8 @@ class _DesktopDashboard extends ConsumerWidget {
     Widget slotBadges(int index, DashboardWidget slot) {
       final paired =
           slot == DashboardWidget.memoryInfo &&
-          platform != SupportPlatform.Android;
+          platform != SupportPlatform.Android &&
+          platform != SupportPlatform.IOS;
       final slotStart = badgeStart + (column + gap) * index + column;
       return PositionedDirectional(
         top: top - DashboardEditBadge.overhang,

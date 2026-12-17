@@ -263,4 +263,26 @@ void main() {
       expect(find.byGlyph(AppGlyphs.eyeOff), findsOneWidget);
     });
   });
+
+  group('BackupAndRestore', () {
+    testWidgets('merges FlowZ restore into unified Restore action', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(child: BackupAndRestore()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Restore'), findsOneWidget);
+      expect(find.text('Restore from FlowZ Backup'), findsNothing);
+    });
+  });
 }

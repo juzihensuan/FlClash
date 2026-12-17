@@ -269,6 +269,40 @@ const customProxyTypes = [
   'easytier',
 ];
 
+const _customProxyTypeLabels = {
+  'ss': 'Shadowsocks',
+  'ssr': 'ShadowsocksR',
+  'socks5': 'SOCKS5',
+  'http': 'HTTP',
+  'vmess': 'VMess',
+  'vless': 'VLESS',
+  'snell': 'Snell',
+  'trojan': 'Trojan',
+  'hysteria': 'Hysteria',
+  'hysteria2': 'Hysteria2',
+  'wireguard': 'WireGuard',
+  'tuic': 'TUIC',
+  'shadowquic': 'ShadowQUIC',
+  'gost-relay': 'Gost Relay',
+  'direct': 'Direct',
+  'dns': 'DNS',
+  'reject': 'Reject',
+  'rematch': 'Rematch',
+  'ssh': 'SSH',
+  'mieru': 'Mieru',
+  'anytls': 'AnyTLS',
+  'naive': 'Naive',
+  'sudoku': 'Sudoku',
+  'masque': 'MASQUE',
+  'trusttunnel': 'TrustTunnel',
+  'openvpn': 'OpenVPN',
+  'zerotier': 'ZeroTier',
+  'easytier': 'EasyTier',
+};
+
+String customProxyTypeLabel(String type) =>
+    _customProxyTypeLabels[type] ?? type;
+
 /// The standard methods of sing-shadowsocks2, which mihomo's ss adapter
 /// creates its cipher with.
 const _ssCiphers = [
@@ -510,7 +544,12 @@ extension CustomProxyExt on CustomProxy {
     return port == null ? server : '$server:$port';
   }
 
-  List<String> get searchFields => [name, type, ?server];
+  List<String> get searchFields => [
+    name,
+    type,
+    customProxyTypeLabel(type),
+    ?server,
+  ];
 
   Set<String> get requiredKeys => switch (type) {
     'ss' => const {'server', 'port', 'password', 'cipher'},
@@ -810,6 +849,7 @@ extension CustomProxyExt on CustomProxy {
       'vmess',
       'vless',
       'trojan',
+      'anytls',
     }.contains(type),
     _ => null,
   };

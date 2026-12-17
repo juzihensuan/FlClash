@@ -171,9 +171,9 @@ void main() {
     );
   }
 
-  /// A phone card shows the first two enabled services.
+  /// A default 2x2 card shows the first four enabled services.
   final shownIds = [
-    for (final target in ServiceTarget.values.take(2)) target.id,
+    for (final target in ServiceTarget.values.take(4)) target.id,
   ];
 
   AppSettingProps only(List<ServiceTarget> targets) => AppSettingProps(
@@ -214,7 +214,7 @@ void main() {
     expect(find.text('All available'), findsOneWidget);
   });
 
-  testWidgets('a phone card checks the first two services, and only those', (
+  testWidgets('a phone card checks the first four services in a 2x2 grid', (
     tester,
   ) async {
     final asked = <String>[];
@@ -229,11 +229,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(asked, unorderedEquals(shownIds));
-    for (final target in ServiceTarget.values.take(2)) {
+    for (final target in ServiceTarget.values.take(4)) {
       expect(tile(target), findsOneWidget);
     }
-    expect(tile(ServiceTarget.values[2]), findsNothing);
-    expect(find.text('45 ms'), findsNWidgets(2));
+    expect(tile(ServiceTarget.values[4]), findsNothing);
+    expect(find.text('45 ms'), findsNWidgets(4));
     expect(find.text(ServiceTarget.google.label), findsNothing);
   });
 
@@ -300,7 +300,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(asked, unorderedEquals(shownIds));
+    expect(
+      asked,
+      unorderedEquals([
+        for (final target in ServiceTarget.values.take(2)) target.id,
+      ]),
+    );
     expect(cellOf(tester, first).left, cellOf(tester, second).left);
     expect(cellOf(tester, second).top, greaterThan(cellOf(tester, first).top));
     expect(cellOf(tester, first).width, rowWidth(tester));
@@ -931,7 +936,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(asked, ['claude', 'google']);
+    expect(asked, ['claude', 'google', 'youtube', 'chatgpt']);
     expect(
       tester.getCenter(tile(ServiceTarget.claude)).dx,
       lessThan(tester.getCenter(tile(ServiceTarget.google)).dx),
@@ -997,14 +1002,15 @@ void main() {
       of: find.widgetWithText(DecorationListItem, target.label),
       matching: find.text('Shown on the dashboard'),
     );
-    for (final target in [ServiceTarget.google, ServiceTarget.youtube]) {
-      expect(marked(target), findsOneWidget, reason: target.label);
-    }
     for (final target in [
-      ServiceTarget.github,
+      ServiceTarget.google,
+      ServiceTarget.youtube,
       ServiceTarget.chatgpt,
       ServiceTarget.claude,
     ]) {
+      expect(marked(target), findsOneWidget, reason: target.label);
+    }
+    for (final target in [ServiceTarget.github, ServiceTarget.gemini]) {
       expect(marked(target), findsNothing, reason: target.label);
     }
   });
@@ -1119,7 +1125,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tile(ServiceTarget.google), findsNothing);
-    expect(asked.skip(2), [ServiceTarget.values[2].id]);
+    expect(asked.skip(4), [ServiceTarget.values[4].id]);
   });
 
   testWidgets('an unexpected error shows the check as failed', (tester) async {
@@ -1321,4 +1327,46 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+    'card displays exit country and tooltip shows exit IP and country',
+    (tester) async {
+      answer(
+        (params) => [
+          for (final name in params.names)
+            _item(
+              name,
+              ServiceProbeStatus.available,
+              delay: 42,
+              chains: const ['HK-01'],
+            ),
+        ],
+      );
+      await tester.pumpWidget(
+        app(
+          width: 320,
+          density: DashboardDensity.standard,
+          locale: const Locale('zh', 'CN'),
+          outboundIp: (_) => _address('203.0.113.7', 'JP'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is EmojiText && w.text == '\u{1F1EF}\u{1F1F5} JP',
+        ),
+        findsNWidgets(4),
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Tooltip &&
+              w.message == 'Google\n42 ms\n区域: 日本 (JP)\n出站 IP: 203.0.113.7',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

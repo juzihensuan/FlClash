@@ -54,4 +54,23 @@ void main() {
       OS.windows,
     ]);
   });
+
+  test('names Rust target triples for iOS device and simulator', () {
+    expect(
+      rustIosTriple(Architecture.arm64, IOSSdk.iPhoneOS),
+      'aarch64-apple-ios',
+    );
+    expect(
+      rustIosTriple(Architecture.arm64, IOSSdk.iPhoneSimulator),
+      'aarch64-apple-ios-sim',
+    );
+    expect(
+      rustIosTriple(Architecture.x64, IOSSdk.iPhoneSimulator),
+      'x86_64-apple-ios',
+    );
+    expect(
+      () => rustIosTriple(Architecture.x64, IOSSdk.iPhoneOS),
+      throwsA(isA<BuildException>()),
+    );
+  });
 }

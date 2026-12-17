@@ -241,11 +241,14 @@ Future<int> _package(ArgResults results) async {
       ? host
       : ReleaseOs.values.asNameMap()[results.rest.first];
   final dryRun = results['dry-run'] as bool;
-  if (os == null || (os != host && os != ReleaseOs.android && !dryRun)) {
+  if (os == null || os != ReleaseOs.windows) {
     throw PackageError(
-      'cannot package "${results.rest.first}" on ${host.name}; '
-      'allowed: ${host.name}, android',
+      'only Windows x64 (amd64) desktop builds are enabled '
+      '(got "${results.rest.isEmpty ? host.name : results.rest.first}")',
     );
+  }
+  if (os != host && !dryRun) {
+    throw PackageError('cannot package "${os.name}" on ${host.name}');
   }
   final root = Directory.current.path;
   final skipped = packagesNotBuildingAssets(
@@ -266,19 +269,18 @@ Future<int> _package(ArgResults results) async {
   final arches = (results['arch'] as List<String>)
       .map(ReleaseArch.values.byName)
       .toList();
-  final androidArches = os != ReleaseOs.android
-      ? const <ReleaseArch>[]
-      : arches.isEmpty
-      ? const [ReleaseArch.arm64, ReleaseArch.armv7, ReleaseArch.amd64]
-      : arches;
-  final arch = os == ReleaseOs.android
-      ? ReleaseArch.universal
-      : desktopArch(
-          arches,
-          os: os,
-          host: os == host ? hostArch() : null,
-          dryRun: dryRun,
-        );
+  const androidArches = <ReleaseArch>[];
+  final arch = desktopArch(
+    arches,
+    os: os,
+    host: os == host ? hostArch() : null,
+    dryRun: dryRun,
+  );
+  if (arch != ReleaseArch.amd64) {
+    throw PackageError(
+      'only Windows x64 (amd64) desktop builds are enabled (got ${arch.name})',
+    );
+  }
   final resolved = await resolveVersion(root, tag: results['tag'] as String?);
   final context = PackageContext(
     root: root,

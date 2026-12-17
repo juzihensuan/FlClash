@@ -1,0 +1,570 @@
+diff --git a/crates/config/src/listener/parse.rs b/crates/config/src/listener/parse.rs
+index 1d7eaa19..0a4ed1d6 100644
+--- a/crates/config/src/listener/parse.rs
++++ b/crates/config/src/listener/parse.rs
+@@ -764,15 +764,14 @@ fn trojan_server(f: &mut Fields<'_>) -> R<TrojanServer> {
+     })
+ }
+ 
+-/// AnyTLS does not parse `reality-config` or `mux-option` (`listener/inbound/anytls.go:12-25`).
++/// AnyTLS does not parse `mux-option` (`listener/inbound/anytls.go:12-25`).
+ fn anytls_server(f: &mut Fields<'_>) -> R<AnyTlsServer> {
+     let users = f.string_map("users")?;
+     let padding_scheme = f.string("padding-scheme")?;
+-    let tls = server_tls(f)?;
+-    let security = choose_tcp_security(tls, user_security_modes(f)?.map(tcp_wrap))?;
++    let security = tcp_security(f)?;
+     if matches!(security, TcpSecurity::Plain) && !f.boolean("allow-insecure")? {
+         return skip(
+-            "disallow using AnyTLS without certificates/shadow-tls/res-tls/jls/allow-insecure config",
++            "disallow using AnyTLS without certificates/shadow-tls/res-tls/jls/reality/allow-insecure config",
+         );
+     }
+     Ok(AnyTlsServer {
+diff --git a/crates/config/src/listener/tests/reality.rs b/crates/config/src/listener/tests/reality.rs
+index a265d8cd..8d8cbb4f 100644
+--- a/crates/config/src/listener/tests/reality.rs
++++ b/crates/config/src/listener/tests/reality.rs
+@@ -138,4 +138,15 @@ fn reality_is_served_by_the_listeners_that_take_it() {
+     let message = skipped(json!({"name": "m", "type": "mixed",
+         "reality-config": {"private-key": KEY}}));
+     assert!(message.contains("reality-config"), "{message}");
++    let anytls = one(json!({
++        "name": "a", "type": "anytls", "users": {"u": "p"},
++        "reality-config": {"dest": "a.test:443", "private-key": KEY, "short-id": ["ab"]}
++    }));
++    let ListenerKind::AnyTls(server) = anytls.kind else {
++        panic!("anytls")
++    };
++    assert!(matches!(
++        server.security,
++        TcpSecurity::Wrapped(Security::Reality(_))
++    ));
+ }
+diff --git a/crates/config/src/proxy/parse.rs b/crates/config/src/proxy/parse.rs
+index e3f16a68..56d9f21a 100644
+--- a/crates/config/src/proxy/parse.rs
++++ b/crates/config/src/proxy/parse.rs
+@@ -4,7 +4,7 @@ mod ss;
+ use self::ss::parse_ss;
+ mod tls;
+ use self::tls::{
+-    ech_opts, jls_auth, jls_opts, jls_plugin, plain_tls, reality_opts, shadow_tls_layer, tls_opts,
++    ech_opts, jls_auth, jls_plugin, plain_tls, reality_opts, shadow_tls_layer, tls_opts,
+     tls_without_reality,
+ };
+ mod masque;
+@@ -443,10 +443,8 @@ fn parse_tuic(f: &mut Fields<'_>, caps: &Capabilities) -> R<TuicOpts> {
+ fn parse_anytls(f: &mut Fields<'_>, caps: &Capabilities) -> R<AnyTlsOpts> {
+     let (server, port) = server_port(f)?;
+     let password = f.req_string("password")?;
+-    let mut tls = tls_without_reality(f, "sni", caps)?;
+-    tls.jls = jls_opts(f)?;
++    let mut tls = tls_opts(f, "sni", caps)?;
+     tls.enabled = true;
+-    tls.shadow_tls = shadow_tls_layer(f)?.flatten();
+     // mihomo reads these as int; a negative one acts as unset.
+     let mut non_negative =
+         |key: &str| -> R<u32> { Ok(u32::try_from(f.i64(key)?.max(0)).unwrap_or(u32::MAX)) };
+@@ -892,6 +890,19 @@ mod tests {
+             let parsed = def(node);
+             assert_eq!(texts(&parsed), expected);
+         }
++        let anytls = def(json!({
++            "name": "ar", "type": "anytls", "server": "x", "port": 443, "password": "p",
++            "sni": "cover.test", "client-fingerprint": "chrome",
++            "reality-opts": {"public-key": key, "short-id": "ab", "support-x25519mlkem768": true}
++        }));
++        assert!(texts(&anytls).is_empty(), "{:?}", texts(&anytls));
++        let ProxyKind::AnyTls(opts) = &anytls.kind else {
++            panic!("anytls");
++        };
++        let reality = opts.tls.reality.as_ref().expect("reality-opts");
++        assert_eq!(reality.public_key, key);
++        assert_eq!(reality.short_id, "ab");
++        assert!(reality.support_x25519_mlkem768);
+         let removed = [
+             (
+                 json!({"name": "w", "type": "vmess", "server": "x", "port": 1, "uuid": "u", "cipher": "auto",
+diff --git a/crates/config/src/proxy/parse/tls.rs b/crates/config/src/proxy/parse/tls.rs
+index 76d5373c..68294ea3 100644
+--- a/crates/config/src/proxy/parse/tls.rs
++++ b/crates/config/src/proxy/parse/tls.rs
+@@ -60,7 +60,7 @@ pub(super) fn jls_auth(mut f: Fields<'_>) -> R<JlsOpts> {
+     Ok(auth)
+ }
+ 
+-pub(super) fn jls_opts(f: &mut Fields<'_>) -> R<Option<JlsOpts>> {
++fn jls_opts(f: &mut Fields<'_>) -> R<Option<JlsOpts>> {
+     let Some(o) = f.sub("jls-opts")? else {
+         return Ok(None);
+     };
+diff --git a/crates/config/src/share_link/encode.rs b/crates/config/src/share_link/encode.rs
+index 4f0e9c62..6507fe5b 100644
+--- a/crates/config/src/share_link/encode.rs
++++ b/crates/config/src/share_link/encode.rs
+@@ -481,7 +481,21 @@ fn socks(f: Fields<'_>, scheme: &str) -> String {
+ 
+ fn anytls(f: Fields<'_>) -> String {
+     let mut query = Query::new();
++    let reality = f.sub("reality-opts");
++    let public_key = reality.str("public-key");
++    if !public_key.is_empty() {
++        set(&mut query, "security", "reality");
++        set(&mut query, "pbk", &public_key);
++        set_if(&mut query, "sid", reality.str("short-id"));
++        set_if(
++            &mut query,
++            "support-x25519mlkem768",
++            reality.str("support-x25519mlkem768"),
++        );
++    }
+     set_if(&mut query, "sni", f.str("sni"));
++    set_if(&mut query, "fp", f.str("client-fingerprint"));
++    set_if(&mut query, "alpn", f.list("alpn").join(","));
+     if f.flag("skip-cert-verify") {
+         set(&mut query, "insecure", "1");
+     }
+diff --git a/crates/config/src/share_link/plain_url.rs b/crates/config/src/share_link/plain_url.rs
+index 100a9e5d..4a4db899 100644
+--- a/crates/config/src/share_link/plain_url.rs
++++ b/crates/config/src/share_link/plain_url.rs
+@@ -2,7 +2,7 @@ use std::collections::HashMap;
+ 
+ use serde_json::{Value, json};
+ 
+-use super::decode::{insert_text, into_map};
++use super::decode::{insert_alpn, insert_text, into_map, parse_go_bool, text};
+ use super::urlx::{Link, unique_name};
+ use crate::Map;
+ 
+@@ -25,7 +25,7 @@ pub(super) fn anytls(line: &str, names: &mut HashMap<String, u32>, out: &mut Vec
+     }
+     let username = link.username().to_string();
+     let password = link.password.clone().unwrap_or_else(|| username.clone());
+-    out.push(into_map(json!({
++    let mut map = into_map(json!({
+         "name": unique_name(names, &remarks(&link, &link.port)),
+         "type": "anytls",
+         "server": link.host,
+@@ -36,7 +36,24 @@ pub(super) fn anytls(line: &str, names: &mut HashMap<String, u32>, out: &mut Vec
+         "fingerprint": link.get("hpkp"),
+         "skip-cert-verify": link.get("insecure") == "1",
+         "udp": true,
+-    })));
++    }));
++    insert_alpn(&mut map, link.get("alpn"));
++    let pbk = link.get("pbk");
++    let has_reality = !pbk.is_empty() || link.get("security").eq_ignore_ascii_case("reality");
++    let fp = link.get("fp");
++    if !fp.is_empty() {
++        map.insert("client-fingerprint".into(), text(fp));
++    } else if has_reality {
++        map.insert("client-fingerprint".into(), text("chrome"));
++    }
++    if !pbk.is_empty() {
++        let mut reality = into_map(json!({"public-key": pbk, "short-id": link.get("sid")}));
++        if let Some(enabled) = parse_go_bool(link.get("support-x25519mlkem768")) {
++            reality.insert("support-x25519mlkem768".into(), Value::Bool(enabled));
++        }
++        map.insert("reality-opts".into(), Value::Object(reality));
++    }
++    out.push(map);
+ }
+ 
+ /// DuckSoft's NaiveProxy URI: `naive+https://` or `naive+quic://`, port 443 when left out,
+diff --git a/crates/config/src/share_link/tests.rs b/crates/config/src/share_link/tests.rs
+index 28846bfa..23aaa737 100644
+--- a/crates/config/src/share_link/tests.rs
++++ b/crates/config/src/share_link/tests.rs
+@@ -281,6 +281,30 @@ fn proxy_links_read_back() {
+             ("skip-cert-verify", "true"),
+         ],
+     );
++    check(
++        json!({"name": "anytls reality", "type": "anytls", "server": "k.example", "port": 443,
++            "password": "pw", "sni": "a.example", "client-fingerprint": "safari",
++            "alpn": ["h2", "http/1.1"],
++            "reality-opts": {"public-key": "pk", "short-id": "ab", "support-x25519mlkem768": true}}),
++        "",
++        &[
++            ("name", "anytls reality"),
++            ("password", "pw"),
++            ("sni", "a.example"),
++            ("client-fingerprint", "safari"),
++            ("alpn", "[h2 http/1.1]"),
++            ("reality-opts.public-key", "pk"),
++            ("reality-opts.short-id", "ab"),
++            ("reality-opts.support-x25519mlkem768", "true"),
++        ],
++    );
++    let default_fp =
++        decode_link("anytls://pw@k.example:443?security=reality&sni=a.example&pbk=PK&sid=01#ar");
++    assert_eq!(default_fp[0]["client-fingerprint"], "chrome");
++    assert_eq!(
++        default_fp[0]["reality-opts"],
++        json!({"public-key": "PK", "short-id": "01"})
++    );
+     check(
+         json!({"name": "mieru", "type": "mieru", "server": "l.example", "port": 2999, "transport": "TCP",
+             "username": "u", "password": "p", "multiplexing": "MULTIPLEXING_LOW"}),
+diff --git a/crates/mitm/Cargo.toml b/crates/mitm/Cargo.toml
+index de8a5b52..079c441a 100644
+--- a/crates/mitm/Cargo.toml
++++ b/crates/mitm/Cargo.toml
+@@ -60,7 +60,7 @@ thiserror = { workspace = true }
+ tracing = { workspace = true }
+ rquickjs = { workspace = true, optional = true }
+ 
+-[target.'cfg(target_os = "android")'.dependencies]
++[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+ rquickjs = { workspace = true, optional = true, features = ["bindgen"] }
+ 
+ [dev-dependencies]
+diff --git a/crates/platform/src/clock.rs b/crates/platform/src/clock.rs
+index aeb15317..ac781dd9 100644
+--- a/crates/platform/src/clock.rs
++++ b/crates/platform/src/clock.rs
+@@ -48,8 +48,8 @@ pub fn local_utc_offset(_unix: i64) -> i32 {
+     -(info.Bias + daylight) * 60
+ }
+ 
+-/// Android's app seccomp policy kills the process on `settimeofday` rather than failing it.
+-#[cfg(all(unix, not(target_os = "android")))]
++/// Android's app seccomp policy kills the process on `settimeofday`, and iOS sandboxes forbid it.
++#[cfg(all(unix, not(any(target_os = "android", target_os = "ios"))))]
+ pub fn set_system_time(time: std::time::SystemTime) -> std::io::Result<()> {
+     let since = time
+         .duration_since(std::time::UNIX_EPOCH)
+@@ -97,7 +97,7 @@ pub fn set_system_time(time: std::time::SystemTime) -> std::io::Result<()> {
+     Ok(())
+ }
+ 
+-#[cfg(not(any(all(unix, not(target_os = "android")), windows)))]
++#[cfg(not(any(all(unix, not(any(target_os = "android", target_os = "ios"))), windows)))]
+ pub fn set_system_time(_time: std::time::SystemTime) -> std::io::Result<()> {
+     Err(std::io::Error::from(std::io::ErrorKind::Unsupported))
+ }
+diff --git a/crates/proxy/src/link.rs b/crates/proxy/src/link.rs
+index cb653d7d..9eaa9c5b 100644
+--- a/crates/proxy/src/link.rs
++++ b/crates/proxy/src/link.rs
+@@ -1531,6 +1531,45 @@ mod tests {
+             drop(warm);
+         }
+     }
++
++    #[test]
++    fn anytls_builds_with_reality_and_enforces_fingerprint_and_exclusivity() {
++        let base = json!({
++            "name": "ar", "type": "anytls", "server": "127.0.0.1", "port": 443,
++            "password": "pw", "sni": "cover.test",
++            "reality-opts": {
++                "public-key": "SHbG8EvyDdqrc-BMXJTMtSwVPS7mVZGHN0SjL1yYa1I",
++                "short-id": "ab",
++            },
++        });
++        assert!(build_node(base.clone(), json!({"client-fingerprint": "chrome"})).is_ok());
++        let missing_fp = build_node(base.clone(), json!({})).unwrap_err();
++        assert!(missing_fp.contains("client-fingerprint"), "{missing_fp}");
++        let with_shadow = build_node(
++            base.clone(),
++            json!({
++                "client-fingerprint": "chrome",
++                "shadow-tls-opts": {"password": "s", "version": 3},
++            }),
++        )
++        .unwrap_err();
++        assert!(
++            with_shadow.contains("mutually exclusive: ShadowTLS, REALITY"),
++            "{with_shadow}"
++        );
++        let with_jls = build_node(
++            base,
++            json!({
++                "client-fingerprint": "chrome",
++                "jls-opts": {"username": "u", "password": "p"},
++            }),
++        )
++        .unwrap_err();
++        assert!(
++            with_jls.contains("mutually exclusive: JLS, REALITY"),
++            "{with_jls}"
++        );
++    }
+ }
+ 
+ #[cfg(test)]
+diff --git a/crates/proxy/src/server/anytls.rs b/crates/proxy/src/server/anytls.rs
+index d212f580..b4d1a57f 100644
+--- a/crates/proxy/src/server/anytls.rs
++++ b/crates/proxy/src/server/anytls.rs
+@@ -259,4 +259,185 @@ mod tests {
+         tracked.stop();
+         drop(client);
+     }
++
++    #[tokio::test]
++    async fn anytls_over_reality_exchanges_payload() {
++        use std::time::Duration;
++
++        use aws_lc_rs::agreement::{self, X25519};
++        use base64::Engine as _;
++        use base64::engine::general_purpose::URL_SAFE_NO_PAD;
++        use concord_common::serve::StreamService;
++        use concord_common::{Address, ClockOffset, DialCx, Initiator, Outbound};
++        use concord_config::listener::read as read_listeners;
++        use concord_config::{Capabilities, LoadReport, Platform, ProxyParse, parse_proxy};
++        use concord_platform::HomeDir;
++        use concord_tls::TrustStore;
++        use serde_json::json;
++        use tokio::io::{AsyncReadExt, AsyncWriteExt};
++        use tokio::net::TcpListener;
++
++        use crate::server::{Carried, Keep, ServerEnv, build as build_server};
++        use crate::{BuildCtx, build_outbound};
++
++        let private_key = [9u8; 32];
++        let public_key = agreement::PrivateKey::from_private_key(&X25519, &private_key)
++            .unwrap()
++            .compute_public_key()
++            .unwrap();
++        let private_b64 = URL_SAFE_NO_PAD.encode(private_key);
++        let public_b64 = URL_SAFE_NO_PAD.encode(public_key.as_ref());
++
++        let mut decoy_sans: Vec<String> = (0..30).map(|n| format!("name-{n}.dest.test")).collect();
++        decoy_sans.push("localhost".to_owned());
++        let made = rcgen::generate_simple_self_signed(decoy_sans).unwrap();
++        let cert = made.cert.der().clone();
++        let key = rustls::pki_types::PrivatePkcs8KeyDer::from(made.signing_key.serialize_der());
++        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
++        let tls_cfg = rustls::ServerConfig::builder_with_provider(provider)
++            .with_protocol_versions(&[&rustls::version::TLS13])
++            .unwrap()
++            .with_no_client_auth()
++            .with_single_cert(vec![cert], key.into())
++            .unwrap();
++        let decoy_acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(tls_cfg));
++        let decoy_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
++        let decoy_addr = decoy_listener.local_addr().unwrap();
++        let decoy_task = tokio::spawn(async move {
++            while let Ok((io, _)) = decoy_listener.accept().await {
++                let acceptor = decoy_acceptor.clone();
++                tokio::spawn(async move {
++                    if let Ok(mut tls) = acceptor.accept(io).await {
++                        let mut sink = Vec::new();
++                        let _ = tls.read_to_end(&mut sink).await;
++                    }
++                });
++            }
++        });
++
++        let echo_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
++        let echo_addr = echo_listener.local_addr().unwrap();
++        let echo_task = tokio::spawn(async move {
++            if let Ok((mut io, _)) = echo_listener.accept().await {
++                let mut buf = [0u8; 64];
++                while let Ok(n) = io.read(&mut buf).await {
++                    if n == 0 {
++                        break;
++                    }
++                    if io.write_all(&buf[..n]).await.is_err() {
++                        break;
++                    }
++                }
++            }
++        });
++
++        let listener_json = json!({
++            "name": "in",
++            "type": "anytls",
++            "port": 0,
++            "users": {"alice": "pw"},
++            "reality-config": {
++                "dest": decoy_addr.to_string(),
++                "private-key": private_b64,
++                "short-id": ["ab"],
++                "server-names": ["localhost"],
++            },
++        });
++        let mut report = LoadReport::default();
++        let defs = read_listeners(
++            &[listener_json.as_object().unwrap().clone()],
++            &[],
++            "",
++            "",
++            Platform::Linux,
++            &mut report,
++        )
++        .unwrap();
++        let listener_def = defs.listeners.into_iter().next().expect("anytls listener");
++
++        let home = tempfile::tempdir().unwrap();
++        let tracked = Tracked::new();
++        let mut carried = Carried::default();
++        let mut env = ServerEnv {
++            home: &Arc::new(HomeDir::new(home.path())),
++            tasks: &tracked.tasks,
++            keep: &Keep::Named("in".into()),
++            installed: &Carried::default(),
++            carried: &mut carried,
++            clock: &Arc::new(ClockOffset::default()),
++            resolver: None,
++            trust: None,
++        };
++        let service = build_server(&listener_def.kind, &mut env)
++            .unwrap()
++            .unwrap()
++            .stream
++            .unwrap();
++
++        let flows = Arc::new(Flows::default());
++        flows.forward();
++        let cx_in = inbound_cx_on(flows.clone(), tracked.tasks.clone());
++        let server_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
++        let server_addr = server_listener.local_addr().unwrap();
++        let server_task = tokio::spawn(async move {
++            if let Ok((io, src)) = server_listener.accept().await {
++                let peer = Peer {
++                    src,
++                    local: server_addr,
++                };
++                service.serve(io, peer, cx_in).await;
++            }
++        });
++
++        let client_json = json!({
++            "name": "out",
++            "type": "anytls",
++            "server": "127.0.0.1",
++            "port": server_addr.port(),
++            "password": "pw",
++            "sni": "localhost",
++            "client-fingerprint": "chrome",
++            "reality-opts": {
++                "public-key": public_b64,
++                "short-id": "ab",
++            },
++        });
++        let ProxyParse::Ok(proxy_def) =
++            parse_proxy(client_json.as_object().unwrap(), &Capabilities::full()).unwrap()
++        else {
++            panic!("anytls reality proxy quarantined");
++        };
++        let outbound = build_outbound(
++            &proxy_def,
++            &BuildCtx::new(TrustStore::new(b"", Vec::new()), tracked.tasks.clone()),
++        )
++        .unwrap();
++
++        let dial_env = crate::testing::test_env();
++        let dial_cx = DialCx::new(&dial_env, Initiator::Direct, None);
++        let mut stream = tokio::time::timeout(
++            Duration::from_secs(5),
++            outbound.connect(&dial_cx, &Address::Socket(echo_addr)),
++        )
++        .await
++        .expect("anytls reality connect timed out")
++        .unwrap();
++        let payload = b"hello anytls reality";
++        stream.write_all(payload).await.unwrap();
++        stream.flush().await.unwrap();
++        let mut got = vec![0u8; payload.len()];
++        tokio::time::timeout(Duration::from_secs(5), stream.read_exact(&mut got))
++            .await
++            .expect("anytls reality read timed out")
++            .unwrap();
++        assert_eq!(&got, payload);
++        assert!(flows.kinds().contains(&InboundKind::AnyTls));
++
++        drop(stream);
++        drop(outbound);
++        server_task.abort();
++        echo_task.abort();
++        decoy_task.abort();
++        tracked.stop();
++    }
+ }
+diff --git a/crates/tun/src/device/mod.rs b/crates/tun/src/device/mod.rs
+index 25d0f8d1..9c0d0b81 100644
+--- a/crates/tun/src/device/mod.rs
++++ b/crates/tun/src/device/mod.rs
+@@ -243,7 +243,7 @@ impl TunDevice {
+     /// `:112`). On Linux an address already there is skipped (`tun_linux.go:185`, `:194`). A
+     /// failure drops the device, and the interface with the addresses already added
+     /// goes with it.
+-    #[cfg(not(target_os = "android"))]
++    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+     pub fn create(options: &TunOptions) -> io::Result<Self> {
+         #[cfg(target_os = "linux")]
+         match Self::build(options, true) {
+@@ -255,7 +255,7 @@ impl TunDevice {
+         Self::build(options, false)
+     }
+ 
+-    #[cfg(not(target_os = "android"))]
++    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+     #[cfg_attr(
+         not(target_os = "linux"),
+         allow(unused_variables, reason = "offload is Linux-only")
+@@ -350,11 +350,11 @@ impl TunDevice {
+         Ok(tun)
+     }
+ 
+-    #[cfg(target_os = "android")]
++    #[cfg(any(target_os = "android", target_os = "ios"))]
+     pub fn create(_options: &TunOptions) -> io::Result<Self> {
+         Err(io::Error::new(
+             io::ErrorKind::Unsupported,
+-            "the VpnService creates the interface; adopt its descriptor",
++            "the platform VPN creates the interface; adopt its descriptor",
+         ))
+     }
+ 
+@@ -382,9 +382,9 @@ impl TunDevice {
+                 tracing::warn!("utun pending-packet limit not set: {err}");
+             }
+         }
+-        #[cfg(not(target_os = "android"))]
++        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+         let (name, index) = (inner.name().unwrap_or_default(), inner.if_index().ok());
+-        #[cfg(target_os = "android")]
++        #[cfg(any(target_os = "android", target_os = "ios"))]
+         let (name, index) = (String::new(), None);
+         TunDevice {
+             inner: DeviceIo::Tokio(inner),
+diff --git a/crates/tun/src/options.rs b/crates/tun/src/options.rs
+index 63124686..90815160 100644
+--- a/crates/tun/src/options.rs
++++ b/crates/tun/src/options.rs
+@@ -207,7 +207,7 @@ impl TunOptions {
+ 
+     /// A macOS utun is named by its kernel unit, so any other name is left for the kernel to pick,
+     /// as mihomo picks one itself.
+-    #[cfg(not(target_os = "android"))]
++    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+     pub(crate) fn device_name(&self, os: crate::route::Os) -> Option<&str> {
+         let name = self.device.as_deref().filter(|name| !name.is_empty())?;
+         let named_by_unit = name
+@@ -254,7 +254,7 @@ mod tests {
+     }
+ 
+     #[test]
+-    #[cfg(not(target_os = "android"))]
++    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+     fn macos_leaves_a_name_that_is_not_a_utun_unit_to_the_kernel() {
+         use crate::route::Os;
+ 
+diff --git a/docs/compatibility.md b/docs/compatibility.md
+index ca927608..fe8d1864 100644
+--- a/docs/compatibility.md
++++ b/docs/compatibility.md
+@@ -357,7 +357,7 @@ paths, fields, status codes, `Authorization: Bearer` secret and CORS. The differ
+   and initial ClientHello reading is bounded by the 15 s listener handshake timeout (fallback relay is unbounded).
+   `shadowquic` listeners serve QUIC v1 over JLS with zero pre-authentication packet output and rate-limited UDP camouflage forwarding to `jls-upstream` (via `proxy` or rules); `quic-versions` accepts empty, `v1`, or `[v1, v2]` (serving v1 only and forwarding incoming v2 packets transparently to `jls-upstream` without emitting a local Version Negotiation), while `[v2]`-only is rejected at config load with an explicit v1-only error; `zero-rtt` is accepted and emits a post-handshake 1-RTT `NewSessionTicket` without the `early_data` extension, not padded to mihomo's ticket length, so returning clients run clean 1-RTT handshakes; post-authentication QUIC ClientHello checks refuse the handshake without a reply or a fallback, so the client sees it time out: no shared cipher suite or group, or no ECDSA P-256 SHA-256 signature algorithm (a missing `signature_algorithms` included); an invalid key share; no negotiated protocol when ALPN is configured (RFC 9001 §8.1; the h2/http/1.1 allowance is TCP-only); or missing `quic_transport_parameters` (RFC 9001 §8.2). A selected group without a key share, which would need a HelloRetryRequest, still falls back. mihomo's QUIC listener instead forwards such an authenticated violation to `jls-upstream`. At most 256 handshakes awaiting authentication and 256 camouflage relays run per listener socket (16 of each per client address), with no rate limit on opening them; a full table refuses newcomers, a relay ends after 120 s idle, and up to 64 KiB of a handshake's first packets are replayed upstream, so the handshakes a socket is still authenticating hold at most 16 MiB; that bound is per listener socket (a listener on several ports has it once per port), and packets already handed to a relay are bounded by its queues instead.
+   JLS listeners, TCP and QUIC, check less of an authenticated ClientHello than jls-tls does, which no mihomo or Concord client notices: key exchange is X25519MLKEM768, X25519 or P-256 (not P-384, P-521 or the other hybrids), taking the first of these the client sent a key share for; the cipher suite is the client's first, or ChaCha20-Poly1305 when the machine lacks AES-GCM hardware; and `early_data`, `renegotiation_info`, older versions in `supported_versions`, and repeated server names or short or miscounted PSK binders are ignored rather than rejected. A client that sends a TLS warning alert before its ClientHello is handed to `dest` at once, where jls-tls would skip up to 16 of them. When a fallback relay fails, both connections are dropped without a clean shutdown.
+-  `reality-config` in front of `vmess`, `vless` and `trojan` is served as metacubex/utls
++  `reality-config` in front of `vmess`, `vless`, `trojan` and `anytls` is served as metacubex/utls
+   `v1.9.0-alpha.1` serves it, `limit-fallback-upload` and `-download` included, and its `dest` is dialed through the
+   rules, or the `proxy` it names; the limits refill continuously where mihomo refills in quanta; a value of 2^63 or more in a limit, which Go
+   turns negative, skips the listener, as does a negative `max-time-difference`, under which mihomo lets no client in. A client holding the key is also let

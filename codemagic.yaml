@@ -1,0 +1,232 @@
+workflows:
+  ios-beta-unsigned:
+    name: FlClash iOS v0.0.1Beta (Unsigned IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.50.2
+      xcode: latest
+      cocoapods: default
+      vars:
+        APP_ENV: pre
+        RELEASE_TAG: v0.0.1Beta
+        IOS_BUILD_NAME: "0.0.1"
+        IOS_BUILD_NUMBER: "1"
+        IOS_BUNDLE_ID: com.follow.clash
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.cargo/registry
+        - $HOME/.cargo/git
+        - $HOME/Library/Caches/CocoaPods
+    scripts:
+      - name: Prepare submodules, Concord overlay, and CA bundle
+        script: |
+          set -euo pipefail
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule sync --recursive
+          git submodule update --init --recursive
+          if [[ -f tool/ios/concord_overlay.patch ]]; then
+            if git -C concord apply --check ../tool/ios/concord_overlay.patch 2>/dev/null; then
+              git -C concord apply ../tool/ios/concord_overlay.patch
+            fi
+          fi
+          CA_BUNDLE="cacert-2026-09-25.pem"
+          CA_SHA256="a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505"
+          curl -fsSL --retry 3 -o concord/assets/ca-certificates.crt "https://curl.se/ca/${CA_BUNDLE}"
+          echo "${CA_SHA256}  concord/assets/ca-certificates.crt" | shasum -a 256 -c -
+      - name: Install Rust iOS toolchains
+        script: |
+          set -euo pipefail
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          CONCORD_RUST="$(awk -F'"' '/^channel/ {print $2}' concord/rust-toolchain.toml)"
+          RUST_API_RUST="$(awk -F'"' '/^channel/ {print $2}' plugins/rust_api/rust/rust-toolchain.toml)"
+          rustup toolchain install "$CONCORD_RUST" --profile minimal --target aarch64-apple-ios
+          if [[ "$RUST_API_RUST" != "$CONCORD_RUST" ]]; then
+            rustup toolchain install "$RUST_API_RUST" --profile minimal --target aarch64-apple-ios
+          fi
+          rustup default "$CONCORD_RUST"
+      - name: Build Concord.framework for iOS
+        script: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          export CONCORD_BUNDLE_ID="${IOS_BUNDLE_ID}.Concord"
+          bash tool/ios/build_concord_ios.sh
+      - name: Configure Xcode project
+        script: |
+          set -euo pipefail
+          if ! ruby -e "require 'xcodeproj'" >/dev/null 2>&1; then
+            gem install --user-install xcodeproj --no-document
+          fi
+          ruby tool/ios/configure_xcode.rb \
+            --embed-concord \
+            --bundle-id "$IOS_BUNDLE_ID" \
+            --build-name "$IOS_BUILD_NAME" \
+            --build-number "$IOS_BUILD_NUMBER"
+      - name: Get Flutter packages and iOS pods
+        script: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          flutter pub get
+          flutter precache --ios
+          flutter build ios \
+            --config-only \
+            --release \
+            --no-codesign \
+            --build-name="$IOS_BUILD_NAME" \
+            --build-number="$IOS_BUILD_NUMBER"
+          cd ios
+          pod install
+      - name: Build unsigned iOS release app
+        script: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          flutter build ios \
+            --release \
+            --no-codesign \
+            --build-name="$IOS_BUILD_NAME" \
+            --build-number="$IOS_BUILD_NUMBER" \
+            --dart-define=APP_ENV="$APP_ENV" \
+            --dart-define=RELEASE_TAG="$RELEASE_TAG"
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          if [[ ! -f "${APP_PATH}/Frameworks/Concord.framework/Concord" ]]; then
+            mkdir -p "${APP_PATH}/Frameworks"
+            cp -R ios/Frameworks/Concord.framework "${APP_PATH}/Frameworks/"
+          fi
+          IPA_DIR="build/ios/ipa"
+          STAGE_DIR="build/ios/ipa_stage"
+          rm -rf "$IPA_DIR" "$STAGE_DIR"
+          mkdir -p "${STAGE_DIR}/Payload" "$IPA_DIR"
+          cp -R "$APP_PATH" "${STAGE_DIR}/Payload/Runner.app"
+          (cd "$STAGE_DIR" && zip -qry "../ipa/FlClash-${RELEASE_TAG}-ios-unsigned.ipa" Payload)
+          (cd "$IPA_DIR" && shasum -a 256 "FlClash-${RELEASE_TAG}-ios-unsigned.ipa" > SHA256SUMS)
+          ls -lh "$IPA_DIR"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/ipa/SHA256SUMS
+      - /tmp/xcodebuild_logs/*.log
+
+  ios-beta-signed:
+    name: FlClash iOS v0.0.1Beta (Signed IPA + PacketTunnel VPN)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      flutter: 3.50.2
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.follow.clash
+      vars:
+        APP_ENV: pre
+        RELEASE_TAG: v0.0.1Beta
+        IOS_BUILD_NAME: "0.0.1"
+        IOS_BUILD_NUMBER: "1"
+        IOS_BUNDLE_ID: com.follow.clash
+        IOS_APP_GROUP: group.com.follow.clash
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.cargo/registry
+        - $HOME/.cargo/git
+        - $HOME/Library/Caches/CocoaPods
+    scripts:
+      - name: Prepare submodules, Concord overlay, and CA bundle
+        script: |
+          set -euo pipefail
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule sync --recursive
+          git submodule update --init --recursive
+          if [[ -f tool/ios/concord_overlay.patch ]]; then
+            if git -C concord apply --check ../tool/ios/concord_overlay.patch 2>/dev/null; then
+              git -C concord apply ../tool/ios/concord_overlay.patch
+            fi
+          fi
+          CA_BUNDLE="cacert-2026-09-25.pem"
+          CA_SHA256="a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505"
+          curl -fsSL --retry 3 -o concord/assets/ca-certificates.crt "https://curl.se/ca/${CA_BUNDLE}"
+          echo "${CA_SHA256}  concord/assets/ca-certificates.crt" | shasum -a 256 -c -
+      - name: Install Rust iOS toolchains
+        script: |
+          set -euo pipefail
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          CONCORD_RUST="$(awk -F'"' '/^channel/ {print $2}' concord/rust-toolchain.toml)"
+          RUST_API_RUST="$(awk -F'"' '/^channel/ {print $2}' plugins/rust_api/rust/rust-toolchain.toml)"
+          rustup toolchain install "$CONCORD_RUST" --profile minimal --target aarch64-apple-ios
+          if [[ "$RUST_API_RUST" != "$CONCORD_RUST" ]]; then
+            rustup toolchain install "$RUST_API_RUST" --profile minimal --target aarch64-apple-ios
+          fi
+          rustup default "$CONCORD_RUST"
+      - name: Build Concord.framework for iOS
+        script: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          export CONCORD_BUNDLE_ID="${IOS_BUNDLE_ID}.Concord"
+          bash tool/ios/build_concord_ios.sh
+      - name: Configure Xcode project with PacketTunnel
+        script: |
+          set -euo pipefail
+          if ! ruby -e "require 'xcodeproj'" >/dev/null 2>&1; then
+            gem install --user-install xcodeproj --no-document
+          fi
+          ruby tool/ios/configure_xcode.rb \
+            --embed-concord \
+            --with-packet-tunnel \
+            --bundle-id "$IOS_BUNDLE_ID" \
+            --app-group "$IOS_APP_GROUP" \
+            --build-name "$IOS_BUILD_NAME" \
+            --build-number "$IOS_BUILD_NUMBER"
+      - name: Get Flutter packages and iOS pods
+        script: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          flutter pub get
+          flutter precache --ios
+          flutter build ios \
+            --config-only \
+            --release \
+            --no-codesign \
+            --build-name="$IOS_BUILD_NAME" \
+            --build-number="$IOS_BUILD_NUMBER"
+          cd ios
+          pod install
+      - name: Apply Codemagic code signing profiles
+        script: |
+          set -euo pipefail
+          xcode-project use-profiles
+      - name: Build signed IPA
+        script: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          flutter build ipa \
+            --release \
+            --build-name="$IOS_BUILD_NAME" \
+            --build-number="$IOS_BUILD_NUMBER" \
+            --dart-define=APP_ENV="$APP_ENV" \
+            --dart-define=RELEASE_TAG="$RELEASE_TAG" \
+            --export-options-plist="$HOME/export_options.plist"
+          IPA_DIR="build/ios/ipa"
+          BUILT_IPA="$(find "$IPA_DIR" -maxdepth 1 -name '*.ipa' | head -n 1)"
+          if [[ -n "$BUILT_IPA" && "$BUILT_IPA" != "${IPA_DIR}/FlClash-${RELEASE_TAG}-ios.ipa" ]]; then
+            cp "$BUILT_IPA" "${IPA_DIR}/FlClash-${RELEASE_TAG}-ios.ipa"
+          fi
+          (cd "$IPA_DIR" && shasum -a 256 "FlClash-${RELEASE_TAG}-ios.ipa" > SHA256SUMS)
+          ls -lh "$IPA_DIR"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/ipa/SHA256SUMS
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM

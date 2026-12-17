@@ -5333,4 +5333,624 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get wsNodesManual => 'Manual Nodes';
+
+  @override
+  String get wsNodesMesh => 'Mesh';
+
+  @override
+  String get wsRules => 'Rules';
+
+  @override
+  String get wsAppRouting => 'App Routing';
+
+  @override
+  String get wsRuleResources => 'Rule Resources';
+
+  @override
+  String get wsAddNode => 'Add Node';
+
+  @override
+  String get wsAddSubscription => 'Add Subscription';
+
+  @override
+  String get wsLocalImport => 'Local Import';
+
+  @override
+  String get wsEditNode => 'Edit Node';
+
+  @override
+  String get wsEditSubscription => 'Edit Subscription';
+
+  @override
+  String get wsCloneToManual => 'Clone to Manual';
+
+  @override
+  String get wsCopyShareLink => 'Copy Share Link';
+
+  @override
+  String get wsCopiedShareLinks => 'Share link copied';
+
+  @override
+  String get wsTestLatency => 'Test Latency';
+
+  @override
+  String get wsTestAllLatency => 'Test All';
+
+  @override
+  String get wsSortDefault => 'Default Order';
+
+  @override
+  String get wsSortLatency => 'Sort by Latency';
+
+  @override
+  String get wsSortName => 'Sort by Name';
+
+  @override
+  String get wsViewCard => 'Card View';
+
+  @override
+  String get wsViewList => 'List View';
+
+  @override
+  String get wsMultiSelect => 'Multi-select';
+
+  @override
+  String wsSelectedCount(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String get wsPendingChanges => 'Node changes are pending and not yet applied';
+
+  @override
+  String get wsApplyNow => 'Apply Now';
+
+  @override
+  String get wsRefreshSubscription => 'Refresh Subscription';
+
+  @override
+  String wsSubscriptionQuota(Object used, Object total) {
+    return 'Used $used / $total';
+  }
+
+  @override
+  String get wsSubscriptionNotModified => 'Subscription unchanged (304)';
+
+  @override
+  String wsSubscriptionUpdated(Object count) {
+    return 'Updated $count nodes';
+  }
+
+  @override
+  String get wsAutoUpdate => 'Auto-update';
+
+  @override
+  String get wsUpdateViaProxy => 'Update via proxy';
+
+  @override
+  String get wsCustomUserAgent => 'Custom User-Agent';
+
+  @override
+  String get wsProxyChain => 'Proxy Chain (Detour)';
+
+  @override
+  String get wsNoProxyChain => 'None (Direct)';
+
+  @override
+  String get wsStructuredMode => 'Structured Form';
+
+  @override
+  String get wsRawConfigMode => 'Custom YAML / JSON';
+
+  @override
+  String get wsPasteWgQuick => 'Paste wg-quick .conf';
+
+  @override
+  String get wsImportHint =>
+      'Paste share links, Base64, Clash YAML, sing-box / Xray JSON, or wg-quick .conf';
+
+  @override
+  String get wsPickFile => 'Pick File';
+
+  @override
+  String get wsParsePreview => 'Parse Preview';
+
+  @override
+  String wsImportSummary(Object format, Object count) {
+    return 'Detected $format: $count nodes';
+  }
+
+  @override
+  String wsImportConfirm(Object count) {
+    return 'Import ($count)';
+  }
+
+  @override
+  String wsImportProvidersHint(Object count) {
+    return 'Found $count proxy providers; also import as subscriptions';
+  }
+
+  @override
+  String get wsNoNodesYet => 'No nodes yet';
+
+  @override
+  String get wsNoNodesDesc =>
+      'Add a manual node, subscription, or import locally to get started';
+
+  @override
+  String get wsNodeTimeout => 'Timeout';
+
+  @override
+  String get wsMeshTailscaleDesc =>
+      'Native Concord Tailscale mesh and exit nodes';
+
+  @override
+  String get wsMeshWarpTitle => 'Cloudflare WARP';
+
+  @override
+  String get wsMeshWarpDesc =>
+      'One-click anonymous WARP / WARP+ WireGuard tunnel';
+
+  @override
+  String get wsWarpRegister => 'Register WARP';
+
+  @override
+  String get wsWarpUpgrade => 'Upgrade WARP+';
+
+  @override
+  String get wsWarpLicenseKey => 'WARP+ License Key';
+
+  @override
+  String get wsWarpReregister => 'Re-register';
+
+  @override
+  String get wsWarpDeregister => 'Deregister & Delete';
+
+  @override
+  String get wsWarpRegistered => 'WARP registered';
+
+  @override
+  String get wsWarpPlusActive => 'WARP+ Active';
+
+  @override
+  String get wsWarpFreeActive => 'WARP Free';
+
+  @override
+  String get wsMeshWireGuardTitle => 'WireGuard Mesh';
+
+  @override
+  String get wsMeshWireGuardDesc =>
+      'Add WireGuard tunnels or paste wg-quick .conf';
+
+  @override
+  String get wsAddWireGuard => 'Add WireGuard';
+
+  @override
+  String get wsUseAsExit => 'Use as Active Exit';
+
+  @override
+  String get wsActiveExit => 'Active Exit';
+
+  @override
+  String get wsRegionRouting => 'Region Routing';
+
+  @override
+  String get wsRegionRoutingDesc =>
+      'Automatically route local and overseas traffic as baseline';
+
+  @override
+  String get wsRegionCn => 'China Mainland (CN)';
+
+  @override
+  String get wsRegionIr => 'Iran (IR)';
+
+  @override
+  String get wsRegionRu => 'Russia (RU)';
+
+  @override
+  String get wsReverseMode => 'Reverse Mode (Return Home)';
+
+  @override
+  String get wsReverseModeDesc =>
+      'Route local traffic via proxy and overseas direct';
+
+  @override
+  String get wsBypassLan => 'Bypass LAN & Private Addresses';
+
+  @override
+  String get wsAddRule => 'Add Rule';
+
+  @override
+  String get wsEditRule => 'Edit Rule';
+
+  @override
+  String get wsEditOrder => 'Edit Order';
+
+  @override
+  String get wsSaveOrder => 'Save Order';
+
+  @override
+  String get wsActionProxy => 'Proxy';
+
+  @override
+  String get wsActionDirect => 'Direct';
+
+  @override
+  String get wsActionBlock => 'Block';
+
+  @override
+  String get wsFollowGlobal => 'Follow Global Node';
+
+  @override
+  String get wsTargetNode => 'Target Node';
+
+  @override
+  String get wsCombineOr => 'Match Any (OR)';
+
+  @override
+  String get wsCombineAnd => 'Match All (AND)';
+
+  @override
+  String get wsAddCondition => 'Add Condition';
+
+  @override
+  String get wsConditionValuesHint => 'One value per line or comma-separated';
+
+  @override
+  String get wsBypassFakeIp => 'Bypass FakeIP';
+
+  @override
+  String get wsRemarks => 'Remarks';
+
+  @override
+  String get wsPickProcess => 'Pick Process';
+
+  @override
+  String get wsPickResource => 'Pick Resource';
+
+  @override
+  String get wsHideSystemProcesses => 'Hide system processes';
+
+  @override
+  String get wsMissingResourceWarn => 'Missing rule resource';
+
+  @override
+  String get wsInvalidTargetWarn => 'Target node missing; falls back to global';
+
+  @override
+  String get wsPriorityChain =>
+      'Priority: LAN Direct → Custom Rules → App Routing → Region Routing → Fallback';
+
+  @override
+  String get wsCondDomain => 'Domain';
+
+  @override
+  String get wsCondDomainSuffix => 'Domain Suffix';
+
+  @override
+  String get wsCondDomainKeyword => 'Domain Keyword';
+
+  @override
+  String get wsCondDomainRegex => 'Domain Regex';
+
+  @override
+  String get wsCondIpCidr => 'Destination IP CIDR';
+
+  @override
+  String get wsCondSourceIpCidr => 'Source IP CIDR';
+
+  @override
+  String get wsCondPort => 'Destination Port';
+
+  @override
+  String get wsCondSourcePort => 'Source Port';
+
+  @override
+  String get wsCondProcessName => 'Process Name';
+
+  @override
+  String get wsCondProcessPath => 'Process Path';
+
+  @override
+  String get wsCondGeosite => 'GeoSite Tag';
+
+  @override
+  String get wsCondGeoip => 'GeoIP Tag';
+
+  @override
+  String get wsCondRuleSet => 'Rule Resource';
+
+  @override
+  String get wsAppRoutingMaster => 'Enable App Routing';
+
+  @override
+  String get wsAddCustomApp => 'Add Custom App';
+
+  @override
+  String get wsEditCustomApp => 'Edit Custom App';
+
+  @override
+  String get wsCategoryAll => 'All';
+
+  @override
+  String get wsCategoryVideo => 'Video';
+
+  @override
+  String get wsCategorySocial => 'Social';
+
+  @override
+  String get wsCategoryAi => 'AI';
+
+  @override
+  String get wsCategoryTools => 'Tools';
+
+  @override
+  String get wsCategoryGame => 'Game';
+
+  @override
+  String get wsCategoryCustom => 'Custom';
+
+  @override
+  String get wsDensityCompact => 'Compact';
+
+  @override
+  String get wsDensityComfortable => 'Comfortable';
+
+  @override
+  String get wsAppProcesses => 'Process Names';
+
+  @override
+  String get wsAppGeosite => 'GeoSite Tags';
+
+  @override
+  String get wsAppGeoip => 'GeoIP Tags';
+
+  @override
+  String get wsAppEmoji => 'Icon Emoji';
+
+  @override
+  String wsPolicySummary(Object proxy, Object direct, Object block) {
+    return 'Proxy $proxy · Direct $direct · Block $block';
+  }
+
+  @override
+  String get wsGithubMirror => 'GitHub Mirror';
+
+  @override
+  String get wsGithubMirrorDirect => 'Direct (No Mirror)';
+
+  @override
+  String get wsAutoUpdateSchedule => 'Auto-update Schedule';
+
+  @override
+  String get wsAutoUpdateOff => 'Off';
+
+  @override
+  String wsEveryHours(Object hours) {
+    return 'Every ${hours}h';
+  }
+
+  @override
+  String get wsTabAll => 'All';
+
+  @override
+  String get wsTabBuiltin => 'Built-in';
+
+  @override
+  String get wsTabExternal => 'External';
+
+  @override
+  String get wsUpdateAll => 'Update All';
+
+  @override
+  String get wsAddFromCatalog => 'Add from Catalog';
+
+  @override
+  String get wsAddCustomUrl => 'Custom URL';
+
+  @override
+  String get wsResetToBuiltin => 'Reset to Built-in';
+
+  @override
+  String wsReferencedByCount(Object count) {
+    return 'Used by $count rules';
+  }
+
+  @override
+  String get wsBuiltinOfflineReady => 'Built-in (Offline Ready)';
+
+  @override
+  String get wsDownloadedStatus => 'Downloaded';
+
+  @override
+  String get wsNotDownloadedStatus => 'Not Downloaded';
+
+  @override
+  String get wsDeleteResourceInUse =>
+      'Active rules reference this resource. Deleting it may affect:';
+
+  @override
+  String get wsDownloadNow => 'Download';
+
+  @override
+  String get wsCustomUrlHint =>
+      'Supports .mrs / .yaml / .txt HTTPS rule-set URLs';
+
+  @override
+  String get wsRuleBehavior => 'Behavior';
+
+  @override
+  String get wsBatchDelete => 'Delete Selected';
+
+  @override
+  String get wsBatchCopyLinks => 'Copy Links';
+
+  @override
+  String get wsMoveTop => 'Move to Top';
+
+  @override
+  String get wsMoveUp => 'Move Up';
+
+  @override
+  String get wsMoveDown => 'Move Down';
+
+  @override
+  String get wsMoveBottom => 'Move to Bottom';
+
+  @override
+  String get wsRoutingSummary => 'Nodes & Routing';
+
+  @override
+  String wsRoutingActiveStats(Object nodes, Object rules, Object apps) {
+    return '$nodes nodes · $rules rules · $apps apps';
+  }
+
+  @override
+  String get wsRestoreFromFlowZ => 'Restore from FlowZ Backup';
+
+  @override
+  String get wsRestoreFromFlowZDesc =>
+      'Import nodes, subscriptions, rules, app routing and settings (.flowz-backup / .json)';
+
+  @override
+  String get wsFlowZBackupInfo => 'Backup Info';
+
+  @override
+  String get wsFlowZBackupCategories => 'Categories to Restore';
+
+  @override
+  String get wsFlowZRestoreMode => 'Restore Mode';
+
+  @override
+  String get wsFlowZModeReplace => 'Replace selected categories';
+
+  @override
+  String get wsFlowZModeMerge => 'Merge with existing data';
+
+  @override
+  String wsFlowZCatManualNodes(Object count) {
+    return 'Manual Nodes ($count)';
+  }
+
+  @override
+  String wsFlowZCatMeshNodes(Object count) {
+    return 'Mesh Nodes ($count)';
+  }
+
+  @override
+  String wsFlowZCatSubscriptions(Object subs, Object nodes) {
+    return 'Subscriptions ($subs · $nodes nodes)';
+  }
+
+  @override
+  String wsFlowZCatRules(Object rules, Object resources) {
+    return 'Rules & Resources ($rules rules · $resources resources)';
+  }
+
+  @override
+  String wsFlowZCatAppRules(Object count) {
+    return 'App Routing ($count)';
+  }
+
+  @override
+  String get wsFlowZCatSettings => 'General Settings';
+
+  @override
+  String get wsFlowZRestoreNow => 'Restore';
+
+  @override
+  String get wsFlowZInvalidBackup => 'Not a valid FlowZ backup file';
+
+  @override
+  String wsFlowZRestoreSuccess(Object nodes, Object rules) {
+    return 'Restored from FlowZ backup ($nodes nodes, $rules rules)';
+  }
+
+  @override
+  String wsFlowZCrossPlatformDisabled(Object count) {
+    return '$count process rules from another platform were disabled for safety';
+  }
+
+  @override
+  String get wsFlowZBackupPlatform => 'Source Platform';
+
+  @override
+  String get wsFlowZBackupVersion => 'FlowZ Version';
+
+  @override
+  String get wsFlowZBackupExportedAt => 'Exported At';
+
+  @override
+  String get wsLatencyTestUrl => 'Latency Test URL';
+
+  @override
+  String get wsLatencyTestUrlPresets => 'Built-in Endpoints';
+
+  @override
+  String get wsLatencyTestUrlCustom => 'Custom Endpoints';
+
+  @override
+  String get wsLatencyTestUrlInvalid =>
+      'Please enter a valid http:// or https:// URL';
+
+  @override
+  String get wsLatencyTestUrlDesc =>
+      'Used for node delay tests and connectivity checks';
+
+  @override
+  String get wsBasicInfo => 'Basic Info';
+
+  @override
+  String get wsSecurityTransport => 'Security & Transport';
+
+  @override
+  String get wsAdvancedOptions => 'Advanced Options';
+
+  @override
+  String wsConditionGroup(Object index) {
+    return 'Condition $index';
+  }
+
+  @override
+  String get wsRuleAction => 'Action & Target';
+
+  @override
+  String get wsGithubMirrorCustom => 'Custom Mirror';
+
+  @override
+  String get wsAppDetails => 'Matching Details';
+
+  @override
+  String get wsAppPolicy => 'Policy';
+
+  @override
+  String get wsResourceSettings => 'Download & Auto-Update';
+
+  @override
+  String get wsSelectCategoriesRequired =>
+      'Select at least one category to restore';
+
+  @override
+  String get wsColCategory => 'Category';
+
+  @override
+  String get wsColSize => 'Size';
+
+  @override
+  String get wsColUpdatedAt => 'Updated';
+
+  @override
+  String get wsColReferences => 'References';
+
+  @override
+  String get wsColActions => 'Actions';
+
+  @override
+  String get wsRefNone => 'Unused';
+
+  @override
+  String get wsRefBuiltin => 'Smart routing';
 }

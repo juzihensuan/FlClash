@@ -836,6 +836,7 @@ const _proxyVariants = <String, Map<String, YamlSchema>>{
     'client-fingerprint': _clientFingerprint,
     ..._sniTls,
     ..._tlsLayers,
+    ..._reality,
   },
   'hysteria2': {
     ..._server,
@@ -1876,6 +1877,7 @@ const _listener = YamlSchema.map(
       'users': _listenerUserDict,
       ..._serverTls,
       ..._listenerTlsLayers,
+      'reality-config': _realityConfig,
       'allow-insecure': _bool,
       'padding-scheme': _str,
     },

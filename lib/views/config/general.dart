@@ -5,6 +5,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/views/config/latency_test_url.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
@@ -350,6 +351,7 @@ class GeneralView extends ConsumerWidget {
 
   List<Widget> _connectionItems() {
     return [
+      const LatencyTestUrlItem(),
       const DelayTestTimeoutItem(),
       _appSettingToggle(
         title: (l) => l.trafficUsage,

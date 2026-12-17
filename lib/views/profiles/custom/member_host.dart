@@ -318,5 +318,5 @@ class ProviderFiltersHost extends MemberHost<ProxyProviderOptions> {
 Map<String, String> memberNodeTypes(WidgetRef ref) => {
   for (final proxy
       in ref.watch(customProxiesProvider).value ?? const <CustomProxy>[])
-    proxy.name: proxy.type,
+    proxy.name: customProxyTypeLabel(proxy.type),
 };

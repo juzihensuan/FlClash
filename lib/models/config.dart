@@ -116,6 +116,12 @@ const defaultWindowProps = WindowProps();
 const defaultAccessControlProps = AccessControlProps();
 const defaultThemeProps = ThemeProps(primaryColor: defaultPrimaryColor);
 
+LiquidGlassMode defaultLiquidGlassFor({required bool isIOS}) =>
+    isIOS ? LiquidGlassMode.ultra : LiquidGlassMode.none;
+
+ThemeProps defaultThemePropsFor({required bool isIOS}) => defaultThemeProps
+    .copyWith(liquidGlass: defaultLiquidGlassFor(isIOS: isIOS));
+
 HotKeyAction _defaultHotKeyAction(HotAction action, PhysicalKeyboardKey key) {
   return HotKeyAction(
     action: action,
@@ -150,18 +156,18 @@ const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.connectionStats,
 ];
 
-/// A phone starts without the VPN switch and the diagnostic cards, which stay
-/// addable.
+/// Mobile starts with the core status, speed, mode, service status (exit country/IP),
+/// and active node summary cards; VPN and diagnostic cards remain addable.
 const List<DashboardWidget> androidDefaultDashboardWidgets = [
   DashboardWidget.currentOutbound,
   DashboardWidget.networkSpeed,
   DashboardWidget.outboundMode,
+  DashboardWidget.serviceStatus,
   DashboardWidget.profiles,
-  DashboardWidget.proxyGroups,
 ];
 
 /// The field default keeps the shared list because it must be const.
-final List<DashboardWidget> platformDefaultDashboardWidgets = system.isAndroid
+final List<DashboardWidget> platformDefaultDashboardWidgets = system.isMobile
     ? androidDefaultDashboardWidgets
     : defaultDashboardWidgets;
 
@@ -618,7 +624,7 @@ abstract class ThemeProps with _$ThemeProps {
 
   factory ThemeProps.safeFromJson(Map<String, Object?>? json) {
     if (json == null) {
-      return defaultThemeProps;
+      return defaultThemePropsFor(isIOS: system.isIOS);
     }
     return decodeSalvaging('theme settings', json, ThemeProps.fromJson);
   }
@@ -710,7 +716,7 @@ abstract class Config with _$Config {
   factory Config.realFromJson(Map<String, Object?>? json) {
     if (json == null) {
       return Config(
-        themeProps: defaultThemeProps,
+        themeProps: defaultThemePropsFor(isIOS: system.isIOS),
         hotKeyActions: defaultHotKeyActions,
         appSettingProps: AppSettingProps(
           dashboardWidgets: platformDefaultDashboardWidgets,

@@ -257,8 +257,19 @@ HotKeyAction getHotKeyAction(Ref ref, HotAction hotAction) {
 SetupParams setupParams(Ref ref) {
   final hostCredential = ref.watch(hostCredentialProvider);
   final safeMode = ref.watch(safeModeProvider);
+  final selectedNodeId = ref.watch(
+    workspaceProvider.select((state) => state.selectedNodeId),
+  );
+  final compiledNames = ref.watch(workspaceCompiledNamesProvider);
+  final activeProxy = selectedNodeId != null
+      ? compiledNames[selectedNodeId]
+      : null;
+  final baseSelected = Map<String, String>.from(ref.watch(selectedMapProvider));
+  if (activeProxy != null && activeProxy.isNotEmpty) {
+    baseSelected[workspaceProxyGroupName] = activeProxy;
+  }
   return SetupParams(
-    selectedMap: ref.watch(selectedMapProvider),
+    selectedMap: baseSelected,
     options: ref.watch(coreOptionsProvider),
     host: ref.watch(
       patchClashConfigProvider.select(

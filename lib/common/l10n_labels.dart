@@ -9,7 +9,10 @@ extension PageLabelL10n on PageLabel {
     final appLocalizations = currentAppLocalizations;
     return switch (this) {
       PageLabel.dashboard => appLocalizations.dashboard,
-      PageLabel.proxies => appLocalizations.proxies,
+      PageLabel.proxies => appLocalizations.nodes,
+      PageLabel.rules => appLocalizations.wsRules,
+      PageLabel.appRouting => appLocalizations.wsAppRouting,
+      PageLabel.ruleResources => appLocalizations.wsRuleResources,
       PageLabel.profiles => appLocalizations.profiles,
       PageLabel.tools => appLocalizations.tools,
       PageLabel.logs => appLocalizations.logs,

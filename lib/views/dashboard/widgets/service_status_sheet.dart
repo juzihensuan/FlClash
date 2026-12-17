@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/features/features.dart';
+import 'package:fl_clash/features/workspace/flag_detect.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
@@ -257,26 +258,46 @@ class _OutboundIpLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final address = this.address;
     final fallback = this.fallback;
-    final flag = region;
-    if (flag == null && address == null && !pending && fallback == null) {
+    final flag = region?.trim().toUpperCase();
+    final hasRegion = flag != null && flag.isNotEmpty;
+    if (!hasRegion && address == null && !pending && fallback == null) {
       return _NoValue(style: style);
     }
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    final regionName = hasRegion
+        ? countryDisplayName(flag, chinese: chinese)
+        : null;
     final line = Row(
+      mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
-        if (flag != null)
+        if (hasRegion)
           Text(
             flag.countryFlagEmoji,
             style: style?.copyWith(fontFamily: FontFamily.twEmoji.value),
           ),
+        if (regionName != null)
+          Flexible(
+            flex: 2,
+            child: Text(
+              address != null || fallback != null
+                  ? '$regionName ·'
+                  : regionName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
         if (address != null)
           Flexible(
+            flex: 3,
             child: IpQualityText(ip: address, style: style),
           )
         else if (pending)
           Flexible(child: SkeletonText(width: 88, style: style))
         else if (fallback != null)
           Flexible(
+            flex: 2,
             child: Text(
               fallback,
               maxLines: 1,
@@ -287,8 +308,13 @@ class _OutboundIpLine extends StatelessWidget {
       ],
     );
     if (address == null) return line;
+    final l = context.appLocalizations;
+    final tip = [
+      if (regionName != null) '${l.country}: $regionName',
+      '${l.outboundIp}: $address',
+    ].join('\n');
     return Tooltip(
-      message: context.appLocalizations.outboundIp,
+      message: tip,
       child: PressRegion(
         onTap: () => showIpQualitySheet(context, ip: address),
         shape: AppShape.xs,

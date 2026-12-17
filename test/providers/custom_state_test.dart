@@ -994,6 +994,27 @@ void main() {
     expect(concordProxyTypes(), containsAll(customProxyTypes));
   });
 
+  test('every custom proxy type has a formatted display label', () {
+    for (final type in customProxyTypes) {
+      final label = customProxyTypeLabel(type);
+      expect(label, isNotEmpty, reason: type);
+      expect(label, isNot(equals(label.toLowerCase())), reason: type);
+    }
+    expect(customProxyTypeLabel('ss'), 'Shadowsocks');
+    expect(customProxyTypeLabel('ssr'), 'ShadowsocksR');
+    expect(customProxyTypeLabel('vmess'), 'VMess');
+    expect(customProxyTypeLabel('vless'), 'VLESS');
+    expect(customProxyTypeLabel('anytls'), 'AnyTLS');
+    expect(customProxyTypeLabel('socks5'), 'SOCKS5');
+    expect(customProxyTypeLabel('http'), 'HTTP');
+    expect(customProxyTypeLabel('wireguard'), 'WireGuard');
+    expect(customProxyTypeLabel('tuic'), 'TUIC');
+    expect(customProxyTypeLabel('shadowquic'), 'ShadowQUIC');
+    expect(customProxyTypeLabel('openvpn'), 'OpenVPN');
+    expect(customProxyTypeLabel('masque'), 'MASQUE');
+    expect(customProxyTypeLabel('unknown-type'), 'unknown-type');
+  });
+
   test('a plugin offers only the plugin-opts keys it reads', () {
     List<ProxyField> optionsOf(String plugin) => CustomProxy(
       id: 0,
@@ -1065,20 +1086,44 @@ void main() {
     expect(modeOf(pick(overTls, 'shadow-tls')), isNull);
   });
 
+  test('anytls offers reality options', () {
+    const proxy = CustomProxy(id: 0, definition: {'type': 'anytls'});
+    expect(
+      proxy.options,
+      containsAll([
+        ProxyField.clientFingerprint,
+        ProxyField.realityPublicKey,
+        ProxyField.realityShortId,
+        ProxyField.realityMlkem,
+      ]),
+    );
+    final configured = proxy
+        .withField(ProxyField.clientFingerprint, 'chrome')
+        .withField(ProxyField.realityPublicKey, 'pub-key')
+        .withField(ProxyField.realityShortId, 'ab')
+        .withField(ProxyField.realityMlkem, true);
+    expect(configured.definition['client-fingerprint'], 'chrome');
+    expect(configured.definition['reality-opts'], {
+      'public-key': 'pub-key',
+      'short-id': 'ab',
+      'support-x25519mlkem768': true,
+    });
+  });
+
   test('naive offers no key the core refuses or ignores on it', () {
     const overH2 = CustomProxy(id: 0, definition: {'type': 'naive'});
     final overQuic = overH2.withField(ProxyField.quic, true);
 
     expect(
-      {
-        for (final field in overQuic.options) field.path.first,
-      }.intersection(const {
-        'alpn',
-        'certificate',
-        'client-fingerprint',
-        'private-key',
-        'reality-opts',
-      }),
+      {for (final field in overQuic.options) field.path.first}.intersection(
+        const {
+          'alpn',
+          'certificate',
+          'client-fingerprint',
+          'private-key',
+          'reality-opts',
+        },
+      ),
       isEmpty,
     );
     const quicOnly = [
@@ -1134,7 +1179,7 @@ void main() {
       'vmess': ['parse_vmess', 'packet_fields', ...v2ray],
       'vless': ['parse_vless', 'packet_fields', ...v2ray],
       'trojan': ['parse_trojan', ...v2ray],
-      'anytls': ['parse_anytls', ...tls, 'shadow_tls_layer', 'jls_opts'],
+      'anytls': ['parse_anytls', ...tls, ...covers],
       'naive': ['naive', ...tls],
       'snell': ['parse_snell'],
       'hysteria': ['parse_hysteria', ...tls],

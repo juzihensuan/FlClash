@@ -482,7 +482,8 @@ class _DashboardFlowState extends ConsumerState<DashboardFlow>
           ),
         ),
         if (card == DashboardWidget.memoryInfo &&
-            widget.platform != SupportPlatform.Android)
+            widget.platform != SupportPlatform.Android &&
+            widget.platform != SupportPlatform.IOS)
           const PositionedDirectional(
             top: 0,
             end: DashboardEditBadge.size,

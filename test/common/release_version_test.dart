@@ -78,9 +78,26 @@ void main() {
     });
 
     test('prints back the tag it was read from', () {
-      for (final tag in ['v1.2.3', 'v1.2.3-pre.4', 'v1.2.3-rs.1+2']) {
+      for (final tag in [
+        'v1.2.3',
+        'v0.9.6.1',
+        'v1.2.3-pre.4',
+        'v1.2.3-rs.1+2',
+      ]) {
         expect(_v(tag).toString(), tag);
       }
+    });
+
+    test('parses and orders four-segment versions', () {
+      final v096 = _v('v0.9.6');
+      final v0961 = _v('v0.9.6.1');
+      final v0962 = _v('v0.9.6.2');
+      final v097 = _v('v0.9.7');
+      expect(v0961.revision, 1);
+      expect(v0961.isPublished, isTrue);
+      expect(v096, lessThan(v0961));
+      expect(v0961, lessThan(v0962));
+      expect(v0962, lessThan(v097));
     });
   });
 
@@ -157,5 +174,27 @@ void main() {
       '0.9.4-pre.2+1',
     );
     expect(installedVersionName('0.9.4', builtTag: ''), '0.9.4');
+  });
+
+  group('iOS beta release tag', () {
+    test('defaults to v0.0.1Beta on iOS and keeps v0.9.6.1 elsewhere', () {
+      expect(defaultReleaseTagFor(isIOS: true), 'v0.0.1Beta');
+      expect(defaultReleaseTagFor(isIOS: false), 'v0.9.6.1');
+    });
+
+    test('preserves v0.0.1Beta verbatim in installed labels', () {
+      expect(
+        installedVersionLabel('0.0.1', builtTag: 'v0.0.1Beta'),
+        'v0.0.1Beta',
+      );
+      expect(
+        installedVersionName('0.0.1', builtTag: 'v0.0.1Beta'),
+        '0.0.1Beta',
+      );
+      expect(
+        installedReleaseVersion('0.0.1', builtTag: 'v0.0.1Beta').toString(),
+        'v0.0.1',
+      );
+    });
   });
 }

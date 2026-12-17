@@ -1241,8 +1241,8 @@ void main() {
     final l = currentAppLocalizations;
 
     expect(find.text(l.proxies), findsOneWidget);
-    expect(find.text('ss'), findsOneWidget);
-    expect(find.text('vless'), findsOneWidget);
+    expect(find.text('Shadowsocks'), findsOneWidget);
+    expect(find.text('VLESS'), findsOneWidget);
     expect(find.text('hk.example.com:8388'), findsNothing);
     expect(find.byType(SliverPrismReorderableList), findsOneWidget);
 
@@ -1643,9 +1643,9 @@ void main() {
     final sheet = find.byWidgetPredicate((widget) => widget is SelectionSheet);
     Finder offered(String type) =>
         find.descendant(of: sheet, matching: find.text(type));
-    expect(offered('vmess'), findsOneWidget);
-    expect(offered('ss'), findsOneWidget);
-    expect(offered('easytier'), findsNothing);
+    expect(offered('VMess'), findsOneWidget);
+    expect(offered('Shadowsocks'), findsOneWidget);
+    expect(offered('EasyTier'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

@@ -4,19 +4,12 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/config/dns.dart';
-import 'package:fl_clash/views/config/filters.dart';
-import 'package:fl_clash/views/config/icon_sets.dart';
 import 'package:fl_clash/views/config/mitm.dart';
 import 'package:fl_clash/views/config/mitm_modules.dart';
 import 'package:fl_clash/views/config/network.dart';
-import 'package:fl_clash/views/config/providers.dart';
-import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/views/config/tailscale.dart';
-import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'rules.dart';
 
 class AdvancedConfigView extends ConsumerWidget {
   const AdvancedConfigView({super.key, this.isAndroid});
@@ -41,38 +34,6 @@ class AdvancedConfigView extends ConsumerWidget {
         leading: const GlyphIcon(AppGlyphs.dns),
         widget: const DnsView(),
       ),
-      ListItem.open(
-        title: Text(appLocalizations.addedRules),
-        leading: const GlyphIcon(AppGlyphs.rules),
-        widget: const AddedRulesView(),
-      ),
-      ListItem.open(
-        title: Text(appLocalizations.script),
-        leading: const GlyphIcon(AppGlyphs.code),
-        widget: const ScriptsView(),
-      ),
-    ];
-    final customItems = [
-      ListItem.open(
-        title: Text(appLocalizations.proxies),
-        leading: const GlyphIcon(AppGlyphs.proxies),
-        widget: const CustomProxiesView(),
-      ),
-      ListItem.open(
-        title: Text(appLocalizations.ruleProviders),
-        leading: const GlyphIcon(AppGlyphs.resources),
-        widget: const ClashProvidersView(),
-      ),
-      ListItem.open(
-        title: Text(appLocalizations.filters),
-        leading: const GlyphIcon(AppGlyphs.filter),
-        widget: const FiltersView(),
-      ),
-      ListItem.open(
-        title: Text(appLocalizations.iconSets),
-        leading: const GlyphIcon(AppGlyphs.photos),
-        widget: const IconSetsView(),
-      ),
     ];
     return Scaffold(
       title: appLocalizations.advancedConfig,
@@ -87,10 +48,6 @@ class AdvancedConfigView extends ConsumerWidget {
           generateSection(
             title: appLocalizations.meshNetworks,
             items: const [TailscaleEntry()],
-          ),
-          generateSection(
-            title: appLocalizations.customResources,
-            items: customItems,
           ),
           generateSection(
             title: appLocalizations.mitm,

@@ -5,7 +5,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
-import 'package:fl_clash/views/proxies/proxies.dart';
+import 'package:fl_clash/views/nodes/nodes_view.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,20 +22,10 @@ const _blockInset = 10.0;
 /// The proxies page stays mounted under the dashboard and filters by the same
 /// query, so the sheet searches on its own and hands the page's query back.
 Future<void> showProxiesSheet(BuildContext context, {String? groupName}) async {
-  final container = ProviderScope.containerOf(context, listen: false);
-  if (groupName != null) {
-    container
-        .read(proxiesActionProvider.notifier)
-        .updateCurrentGroupName(groupName);
-  }
-  final query = queryProvider(QueryTag.proxies);
-  final pageQuery = container.read(query);
-  container.read(query.notifier).value = '';
   await showNestedSheet<void>(
     context,
-    builder: (_) => const ProxiesView(picker: true),
+    builder: (_) => const NodesView(),
   );
-  container.read(query.notifier).value = pageQuery;
 }
 
 /// Drawn in the proportions of the proxies page's group header, always

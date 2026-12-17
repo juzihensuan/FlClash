@@ -31,30 +31,112 @@ Map<String, String> _trimmedPathEnvironment(BuildInput input) {
   );
 }
 
-// rquickjs runs bindgen on Android, which must load the NDK's libclang; Linux
-// NDKs before r26 keep it under lib64, later ones and every macOS NDK under lib.
+// rquickjs runs bindgen on Android and iOS, which need libclang and target SDK headers.
 Map<String, String> _bindgenEnvironment(BuildInput input) {
-  if (!input.config.buildCodeAssets ||
-      input.config.code.targetOS != OS.android) {
+  if (!input.config.buildCodeAssets) {
     return const {};
   }
-  final compiler = input.config.code.cCompiler?.compiler;
-  if (compiler == null) {
-    return const {};
-  }
-  final llvmRoot = File.fromUri(compiler).parent.parent;
-  for (final name in const ['lib', 'lib64']) {
-    final directory = Directory(
-      '${llvmRoot.path}${Platform.pathSeparator}$name',
+  final code = input.config.code;
+  if (code.targetOS == OS.android) {
+    final compiler = code.cCompiler?.compiler;
+    if (compiler == null) {
+      return const {};
+    }
+    final llvmRoot = File.fromUri(compiler).parent.parent;
+    for (final name in const ['lib', 'lib64']) {
+      final directory = Directory(
+        '${llvmRoot.path}${Platform.pathSeparator}$name',
+      );
+      if (directory.existsSync() && directory.listSync().any(_isLibclang)) {
+        return {'LIBCLANG_PATH': directory.path};
+      }
+    }
+    throw StateError(
+      'No libclang under ${llvmRoot.path} (lib or lib64); the NDK Flutter '
+      'passed cannot run bindgen for rquickjs',
     );
+  }
+  if (code.targetOS == OS.iOS) {
+    return _iosBindgenEnvironment(code);
+  }
+  return const {};
+}
+
+Map<String, String> _iosBindgenEnvironment(CodeConfig code) {
+  final env = <String, String>{};
+  final libclangDir = _findAppleLibclangDir(code.cCompiler?.compiler);
+  if (libclangDir != null) {
+    env['LIBCLANG_PATH'] = libclangDir;
+  }
+  final sdk = code.iOS.targetSdk;
+  final sdkPath = _xcrunOutput(['--sdk', sdk.type, '--show-sdk-path']);
+  if (sdkPath != null && sdkPath.isNotEmpty) {
+    final triple = rustTargetTriple(code);
+    final clangTarget = switch ((code.targetArchitecture, sdk)) {
+      (Architecture.arm64, IOSSdk.iPhoneOS) =>
+        'arm64-apple-ios${code.iOS.targetVersion}.0',
+      (Architecture.arm64, IOSSdk.iPhoneSimulator) =>
+        'arm64-apple-ios${code.iOS.targetVersion}.0-simulator',
+      (Architecture.x64, IOSSdk.iPhoneSimulator) =>
+        'x86_64-apple-ios${code.iOS.targetVersion}.0-simulator',
+      _ => triple,
+    };
+    final args = '-isysroot $sdkPath --target=$clangTarget';
+    final key = 'BINDGEN_EXTRA_CLANG_ARGS_${triple.replaceAll('-', '_')}';
+    final existing = Platform.environment[key] ?? '';
+    env[key] = existing.isEmpty ? args : '$existing $args';
+  }
+  return env;
+}
+
+String? _findAppleLibclangDir(Uri? compiler) {
+  final fromEnv = Platform.environment['LIBCLANG_PATH'];
+  if (fromEnv != null &&
+      fromEnv.isNotEmpty &&
+      Directory(fromEnv).existsSync()) {
+    return fromEnv;
+  }
+  final candidates = <String>[
+    if (compiler != null)
+      '${File.fromUri(compiler).parent.parent.path}${Platform.pathSeparator}lib',
+    if (_xcodeSelectPath() case final devDir?)
+      '$devDir/Toolchains/XcodeDefault.xctoolchain/usr/lib',
+    '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib',
+    '/opt/homebrew/opt/llvm/lib',
+    '/usr/local/opt/llvm/lib',
+  ];
+  for (final path in candidates) {
+    final directory = Directory(path);
     if (directory.existsSync() && directory.listSync().any(_isLibclang)) {
-      return {'LIBCLANG_PATH': directory.path};
+      return directory.path;
     }
   }
-  throw StateError(
-    'No libclang under ${llvmRoot.path} (lib or lib64); the NDK Flutter '
-    'passed cannot run bindgen for rquickjs',
-  );
+  return null;
+}
+
+String? _xcodeSelectPath() {
+  try {
+    final result = Process.runSync('xcode-select', ['-p']);
+    if (result.exitCode == 0) {
+      final path = (result.stdout as String).trim();
+      if (path.isNotEmpty) return path;
+    }
+  } on ProcessException {
+    return null;
+  }
+  return null;
+}
+
+String? _xcrunOutput(List<String> args) {
+  try {
+    final result = Process.runSync('xcrun', args);
+    if (result.exitCode == 0) {
+      return (result.stdout as String).trim();
+    }
+  } on ProcessException {
+    return null;
+  }
+  return null;
 }
 
 bool _isLibclang(FileSystemEntity entity) {
