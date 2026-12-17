@@ -63,7 +63,8 @@ Map<String, String> _bindgenEnvironment(BuildInput input) {
 }
 
 Map<String, String> _iosBindgenEnvironment(CodeConfig code) {
-  final env = <String, String>{};
+  final deploymentTarget = '${code.iOS.targetVersion}.0';
+  final env = <String, String>{'IPHONEOS_DEPLOYMENT_TARGET': deploymentTarget};
   final libclangDir = _findAppleLibclangDir(code.cCompiler?.compiler);
   if (libclangDir != null) {
     env['LIBCLANG_PATH'] = libclangDir;
@@ -74,11 +75,11 @@ Map<String, String> _iosBindgenEnvironment(CodeConfig code) {
     final triple = rustTargetTriple(code);
     final clangTarget = switch ((code.targetArchitecture, sdk)) {
       (Architecture.arm64, IOSSdk.iPhoneOS) =>
-        'arm64-apple-ios${code.iOS.targetVersion}.0',
+        'arm64-apple-ios$deploymentTarget',
       (Architecture.arm64, IOSSdk.iPhoneSimulator) =>
-        'arm64-apple-ios${code.iOS.targetVersion}.0-simulator',
+        'arm64-apple-ios$deploymentTarget-simulator',
       (Architecture.x64, IOSSdk.iPhoneSimulator) =>
-        'x86_64-apple-ios${code.iOS.targetVersion}.0-simulator',
+        'x86_64-apple-ios$deploymentTarget-simulator',
       _ => triple,
     };
     final args = '-isysroot $sdkPath --target=$clangTarget';
