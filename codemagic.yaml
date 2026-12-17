@@ -95,7 +95,7 @@ workflows:
             --dart-define=RELEASE_TAG="$RELEASE_TAG" \
             > build/ios/flutter_build.log 2>&1; then
             echo "=== XCODEBUILD ERRORS ==="
-            grep -E "error:|fatal error:|BUILD FAILED|ld:|Undefined symbols|CodeSign" build/ios/flutter_build.log | tail -n 80 || true
+            grep -E "error:|fatal error:|BUILD FAILED|ld:|Undefined symbols|CodeSign|Exception|Failed to package|Building assets for" build/ios/flutter_build.log | tail -n 80 || true
             echo "=== TAIL OF FLUTTER BUILD LOG ==="
             tail -n 120 build/ios/flutter_build.log
             exit 1

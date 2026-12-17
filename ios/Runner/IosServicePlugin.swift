@@ -4,8 +4,12 @@ import Network
 import NetworkExtension
 import UIKit
 
-final class IosServicePlugin: NSObject, FlutterStreamHandler {
+final class IosServicePlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate, FlutterStreamHandler {
   static let shared = IosServicePlugin()
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    shared.attach(with: registrar)
+  }
 
   private let packageName = "com.follow.clash"
   private let queue = DispatchQueue(label: "com.follow.clash.ios.service")
@@ -55,7 +59,7 @@ final class IosServicePlugin: NSObject, FlutterStreamHandler {
     )
   }
 
-  func register(with registrar: FlutterPluginRegistrar) {
+  private func attach(with registrar: FlutterPluginRegistrar) {
     let messenger = registrar.messenger()
     let service = FlutterMethodChannel(name: "\(packageName)/service", binaryMessenger: messenger)
     service.setMethodCallHandler { [weak self] call, result in
@@ -75,6 +79,43 @@ final class IosServicePlugin: NSObject, FlutterStreamHandler {
       self?.handleLinkCall(call, result: result)
     }
     linkChannel = links
+
+    registrar.addApplicationDelegate(self)
+    registrar.addSceneDelegate(self)
+  }
+
+  func application(
+    _ application: UIApplication,
+    open url: URL,
+    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    handleIncomingUrl(url)
+    return true
+  }
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions?
+  ) -> Bool {
+    guard let contexts = connectionOptions?.urlContexts, !contexts.isEmpty else {
+      return false
+    }
+    for context in contexts {
+      handleIncomingUrl(context.url)
+    }
+    return true
+  }
+
+  func scene(
+    _ scene: UIScene,
+    openURLContexts URLContexts: Set<UIOpenURLContext>
+  ) -> Bool {
+    guard !URLContexts.isEmpty else { return false }
+    for context in URLContexts {
+      handleIncomingUrl(context.url)
+    }
+    return true
   }
 
   func handleIncomingUrl(_ url: URL) {
