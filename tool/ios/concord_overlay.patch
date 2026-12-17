@@ -568,3 +568,26 @@ index ca927608..fe8d1864 100644
    `v1.9.0-alpha.1` serves it, `limit-fallback-upload` and `-download` included, and its `dest` is dialed through the
    rules, or the `proxy` it names; the limits refill continuously where mihomo refills in quanta; a value of 2^63 or more in a limit, which Go
    turns negative, skips the listener, as does a negative `max-time-difference`, under which mihomo lets no client in. A client holding the key is also let
+diff --git a/vendor/gotatun/Cargo.toml b/vendor/gotatun/Cargo.toml
+index fe7a8624..d3c7718c 100644
+--- a/vendor/gotatun/Cargo.toml
++++ b/vendor/gotatun/Cargo.toml
+@@ -261,10 +261,16 @@ default-features = false
+ version = "0.31"
+ features = [
+     "fs",
++    "time",
++    "user",
++]
++default-features = false
++
++[target.'cfg(any(target_os = "linux", target_os = "android"))'.dependencies.nix]
++version = "0.31"
++features = [
+     "net",
+     "socket",
+-    "time",
+     "uio",
+-    "user",
+ ]
+ default-features = false
