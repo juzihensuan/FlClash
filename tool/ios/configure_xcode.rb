@@ -5,6 +5,7 @@ require 'xcodeproj'
 options = {
   embed_concord: false,
   with_packet_tunnel: false,
+  no_codesign: false,
   bundle_id: 'com.follow.clash',
   app_group: nil,
   build_name: '0.0.1',
@@ -14,6 +15,7 @@ options = {
 OptionParser.new do |opts|
   opts.on('--embed-concord') { options[:embed_concord] = true }
   opts.on('--with-packet-tunnel') { options[:with_packet_tunnel] = true }
+  opts.on('--no-codesign') { options[:no_codesign] = true }
   opts.on('--bundle-id ID') { |v| options[:bundle_id] = v }
   opts.on('--app-group GROUP') { |v| options[:app_group] = v }
   opts.on('--build-name NAME') { |v| options[:build_name] = v }
@@ -46,7 +48,8 @@ if options[:embed_concord]
   embed_phase.dst_subfolder_spec = '10'
   unless embed_phase.files_references.include?(concord_ref)
     build_file = embed_phase.add_file_reference(concord_ref, true)
-    build_file.settings = { 'ATTRIBUTES' => %w[CodeSignOnCopy RemoveHeadersOnCopy] }
+    attrs = options[:no_codesign] ? %w[RemoveHeadersOnCopy] : %w[CodeSignOnCopy RemoveHeadersOnCopy]
+    build_file.settings = { 'ATTRIBUTES' => attrs }
   end
 
   runner.build_configurations.each do |config|
@@ -55,6 +58,16 @@ if options[:embed_concord]
       search_paths << '$(PROJECT_DIR)/Frameworks'
     end
     config.build_settings['FRAMEWORK_SEARCH_PATHS'] = search_paths
+  end
+end
+
+if options[:no_codesign]
+  (project.build_configurations + runner.build_configurations).each do |config|
+    config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
+    config.build_settings['CODE_SIGNING_REQUIRED'] = 'NO'
+    config.build_settings['CODE_SIGN_IDENTITY'] = ''
+    config.build_settings['CODE_SIGN_IDENTITY[sdk=iphoneos*]'] = ''
+    config.build_settings['EXPANDED_CODE_SIGN_IDENTITY'] = ''
   end
 end
 

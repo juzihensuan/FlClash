@@ -64,10 +64,11 @@ workflows:
           fi
           ruby tool/ios/configure_xcode.rb \
             --embed-concord \
+            --no-codesign \
             --bundle-id "$IOS_BUNDLE_ID" \
             --build-name "$IOS_BUILD_NAME" \
             --build-number "$IOS_BUILD_NUMBER"
-      - name: Get Flutter packages and iOS pods
+      - name: Get Flutter packages
         script: |
           set -euo pipefail
           export PATH="$HOME/.cargo/bin:$PATH"
@@ -79,19 +80,27 @@ workflows:
             --no-codesign \
             --build-name="$IOS_BUILD_NAME" \
             --build-number="$IOS_BUILD_NUMBER"
-          cd ios
-          pod install
       - name: Build unsigned iOS release app
         script: |
           set -euo pipefail
           export PATH="$HOME/.cargo/bin:$PATH"
-          flutter build ios \
+          mkdir -p build/ios
+          if ! flutter build ios \
             --release \
             --no-codesign \
+            --verbose \
             --build-name="$IOS_BUILD_NAME" \
             --build-number="$IOS_BUILD_NUMBER" \
             --dart-define=APP_ENV="$APP_ENV" \
-            --dart-define=RELEASE_TAG="$RELEASE_TAG"
+            --dart-define=RELEASE_TAG="$RELEASE_TAG" \
+            > build/ios/flutter_build.log 2>&1; then
+            echo "=== XCODEBUILD ERRORS ==="
+            grep -E "error:|fatal error:|BUILD FAILED|ld:|Undefined symbols|CodeSign" build/ios/flutter_build.log | tail -n 80 || true
+            echo "=== TAIL OF FLUTTER BUILD LOG ==="
+            tail -n 120 build/ios/flutter_build.log
+            exit 1
+          fi
+          tail -n 30 build/ios/flutter_build.log
       - name: Package unsigned IPA
         script: |
           set -euo pipefail
@@ -111,6 +120,7 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - build/ios/ipa/SHA256SUMS
+      - build/ios/flutter_build.log
       - /tmp/xcodebuild_logs/*.log
 
   ios-beta-signed:
@@ -189,7 +199,7 @@ workflows:
             --app-group "$IOS_APP_GROUP" \
             --build-name "$IOS_BUILD_NAME" \
             --build-number "$IOS_BUILD_NUMBER"
-      - name: Get Flutter packages and iOS pods
+      - name: Get Flutter packages
         script: |
           set -euo pipefail
           export PATH="$HOME/.cargo/bin:$PATH"
@@ -201,8 +211,6 @@ workflows:
             --no-codesign \
             --build-name="$IOS_BUILD_NAME" \
             --build-number="$IOS_BUILD_NUMBER"
-          cd ios
-          pod install
       - name: Apply Codemagic code signing profiles
         script: |
           set -euo pipefail
